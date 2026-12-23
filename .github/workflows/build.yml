@@ -18,7 +18,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # macos-latest is Apple Silicon. GitHub cancels its jobs after 15 minutes when no such machine is free.
+        os: [ubuntu-latest, windows-latest, macos-26-intel]
 
     steps:
     - name: Checkout code
