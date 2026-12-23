@@ -253,6 +253,7 @@ public partial class BotViewModel : ViewModelBase, IDisposable
 
         Output.Clear();
         FlushLog();
+        UpdateChecker.RemoveBackupMarker(BotPath);
 
         var process = new Process { StartInfo = psi, EnableRaisingEvents = true };
         process.OutputDataReceived += (_, e) =>
@@ -857,8 +858,10 @@ public partial class BotViewModel : ViewModelBase, IDisposable
 
         // A running bot keeps running during the download and stops only for the file swap.
         var stoppedForUpdate = false;
+        var installStarted = false;
         async Task StopBeforeInstall()
         {
+            installStarted = true;
             if (_process is null)
                 return;
             stoppedForUpdate = true;
@@ -879,7 +882,8 @@ public partial class BotViewModel : ViewModelBase, IDisposable
         _isDownloading = false;
         IsProgressVisible = false;
 
-        if (result.Success || stoppedForUpdate)
+        // A failed install can also change the folder: it can bring back a previous install, or fail to do so.
+        if (installStarted)
             await ReloadVersionFromPathAsync();
 
         if (result.Success)

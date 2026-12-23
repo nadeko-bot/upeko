@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
+using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Threading;
@@ -26,6 +27,12 @@ namespace upeko.Services
         public static UpdateChecker Instance { get; } = new();
 
         private const string GitHubApiUrl = "https://api.github.com/repos/nadeko-bot/nadekobot/releases/latest";
+
+        /// <summary>
+        /// A file in .old-{botName}. It tells that the update that made this backup finished with all the data,
+        /// and that no bot ran in the folder since then.
+        /// </summary>
+        private const string BackupMarkerName = ".upeko-backup";
 
         private static LocalizationService Loc => LocalizationService.Instance;
 
@@ -150,8 +157,8 @@ namespace upeko.Services
 
             try
             {
-                botPath = Path.GetFullPath(botPath);
-                var parentDir = Path.GetDirectoryName(botPath.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+                botPath = Path.TrimEndingDirectorySeparator(Path.GetFullPath(botPath));
+                var parentDir = Path.GetDirectoryName(botPath);
 
                 // The old install is moved next to the bot folder and deleted later,
                 // so a bot in a drive root would take the whole drive with it.
@@ -325,54 +332,187 @@ namespace upeko.Services
         }
 
         /// <summary>
-        /// Swaps the new release into <paramref name="botPath"/>, keeping the user's data folder
-        /// but taking data/lib from the new release. The old install is kept as .old-{botName}
-        /// and moved back if the swap fails.
+        /// Replaces the install in <paramref name="botPath"/> with the new release, keeping the user's data folder
+        /// but taking data/lib from the new release. The old install is kept as .old-{botName}.
+        /// The new install is complete before the old one moves, so a failure or a killed upeko
+        /// never leaves a bot with a part of its data.
         /// </summary>
         private static void InstallExtractedRelease(string releaseDir, string botPath, string botName)
         {
+            if (!Directory.Exists(releaseDir))
+                throw new DirectoryNotFoundException(string.Format(Loc["Error_Extract"], Path.GetFileName(releaseDir)));
+
+            var parentDir = Path.GetDirectoryName(botPath)!;
             var safeName = string.Join("_", botName.Split(Path.GetInvalidFileNameChars()));
-            var backupPath = Path.Combine(Path.GetDirectoryName(botPath)!, $".old-{safeName}");
+            // GetFullPath: Windows drops a dot or a space at the end of a folder name.
+            var backupPath = Path.GetFullPath(Path.Combine(parentDir, $".old-{safeName}"));
+
+            // The user can select the backup itself as the bot folder, to go back to the previous version.
+            if (backupPath.Equals(botPath, StringComparison.OrdinalIgnoreCase))
+                backupPath = Path.Combine(parentDir, $".old-{Path.GetFileName(botPath)}");
+
+            // Holds the live install during the swap. Bot names are not unique, so it has the name of the folder.
+            var swapPath = Path.Combine(parentDir, $".updating-{Path.GetFileName(botPath)}");
+
+            if (Directory.Exists(swapPath) && !TryMoveBack(swapPath, botPath))
+                KeepBackup(swapPath, backupPath);
 
             if (Directory.Exists(backupPath))
-                Directory.Delete(backupPath, true);
+            {
+                if (CanDeleteBackup(backupPath, botPath))
+                    Directory.Delete(backupPath, true);
+                else
+                    KeepBackup(backupPath, backupPath);
+            }
 
-            var hadOldInstall = Directory.Exists(botPath);
-            if (hadOldInstall)
-                Directory.Move(botPath, backupPath);
+            AddUserData(Path.Combine(botPath, "data"), releaseDir);
 
+            if (!Directory.Exists(botPath))
+            {
+                Directory.Move(releaseDir, botPath);
+                return;
+            }
+
+            Directory.Move(botPath, swapPath);
             try
             {
                 Directory.Move(releaseDir, botPath);
             }
-            catch
+            catch (Exception ex)
             {
-                if (hadOldInstall && !Directory.Exists(botPath))
-                    Directory.Move(backupPath, botPath);
+                RollBack(swapPath, botPath, ex);
                 throw;
             }
 
-            var oldDataPath = Path.Combine(backupPath, "data");
-            var newDataPath = Path.Combine(botPath, "data");
-
-            // Keep the fresh data/lib from the new release; the user's copy may hold outdated libraries.
-            var newLibPath = Path.Combine(newDataPath, "lib");
-            string? tempLibPath = null;
-            if (Directory.Exists(newLibPath))
+            try
             {
-                tempLibPath = Path.Combine(botPath, ".tmp-lib");
-                Directory.Move(newLibPath, tempLibPath);
+                Directory.Move(swapPath, backupPath);
+                File.WriteAllText(Path.Combine(backupPath, BackupMarkerName), string.Empty);
             }
+            catch (Exception ex)
+            {
+                // The update itself is complete. The next one deals with the folder.
+                Log.Warning(ex, "Could not finish the backup {BackupPath}", backupPath);
+            }
+        }
 
-            if (hadOldInstall && Directory.Exists(oldDataPath))
-                CopyDirectory(oldDataPath, newDataPath);
+        /// <summary>
+        /// Copies the user's data over the data of the new release, except data/lib when the release has one:
+        /// the user's copy may hold outdated libraries.
+        /// </summary>
+        private static void AddUserData(string userDataPath, string releaseDir)
+        {
+            if (!Directory.Exists(userDataPath))
+                return;
 
-            if (tempLibPath != null && Directory.Exists(tempLibPath))
+            var newDataPath = Path.Combine(releaseDir, "data");
+            var newLibPath = Path.Combine(newDataPath, "lib");
+            var tempLibPath = Path.Combine(releaseDir, ".tmp-lib");
+            var hasNewLib = Directory.Exists(newLibPath);
+            if (hasNewLib)
+                Directory.Move(newLibPath, tempLibPath);
+
+            CopyDirectory(userDataPath, newDataPath);
+
+            if (hasNewLib)
             {
                 if (Directory.Exists(newLibPath))
                     Directory.Delete(newLibPath, true);
                 Directory.Move(tempLibPath, newLibPath);
             }
+        }
+
+        private static void RollBack(string swapPath, string botPath, Exception cause)
+        {
+            Exception? rollbackError = null;
+            try
+            {
+                if (TryMoveBack(swapPath, botPath))
+                    return;
+            }
+            catch (Exception ex)
+            {
+                rollbackError = ex;
+            }
+
+            Log.Error(rollbackError, "Could not move {SwapPath} back to {BotPath}", swapPath, botPath);
+            throw new IOException(string.Format(Loc["Error_RollbackFailed"], cause.Message, swapPath), cause);
+        }
+
+        /// <summary>
+        /// Moves the live install back after a swap that did not finish.
+        /// </summary>
+        /// <returns>False when the bot folder has files, so it is not known which install is the right one.</returns>
+        private static bool TryMoveBack(string swapPath, string botPath)
+        {
+            if (Directory.Exists(botPath))
+            {
+                if (Directory.EnumerateFileSystemEntries(botPath).Any())
+                    return false;
+                Directory.Delete(botPath);
+            }
+
+            Directory.Move(swapPath, botPath);
+            Log.Information("Moved the previous install back to {BotPath}", botPath);
+            return true;
+        }
+
+        /// <summary>
+        /// Call this before a bot starts. The user can select a backup as the bot folder, and it is then live data.
+        /// </summary>
+        public static void RemoveBackupMarker(string botPath)
+        {
+            try
+            {
+                File.Delete(Path.Combine(botPath, BackupMarkerName));
+            }
+            catch (Exception ex)
+            {
+                Log.Warning(ex, "Could not delete the backup marker in {BotPath}", botPath);
+            }
+        }
+
+        /// <summary>
+        /// False when the backup possibly holds the only complete data of a bot.
+        /// </summary>
+        private static bool CanDeleteBackup(string backupPath, string botPath)
+        {
+            var backupData = Path.Combine(backupPath, "data");
+            if (!Directory.Exists(backupData))
+                return true;
+
+            // Upeko 1.3.0 and older copied the data after the swap and wrote no marker, so such a backup can come
+            // from an update that failed. It can also belong to a different bot with the same name.
+            if (!File.Exists(Path.Combine(backupPath, BackupMarkerName)))
+                return false;
+
+            foreach (var name in new[] { "creds.yml", "NadekoBot.db" })
+            {
+                if (HasContent(Path.Combine(backupData, name)) && !HasContent(Path.Combine(botPath, "data", name)))
+                    return false;
+            }
+
+            return true;
+
+            static bool HasContent(string path)
+            {
+                var file = new FileInfo(path);
+                return file.Exists && file.Length > 0;
+            }
+        }
+
+        /// <summary>
+        /// Renames a backup to {backupPath}-kept-{n}, which upeko never deletes.
+        /// </summary>
+        private static void KeepBackup(string path, string backupPath)
+        {
+            var n = 1;
+            while (Directory.Exists($"{backupPath}-kept-{n}"))
+                n++;
+
+            var keptPath = $"{backupPath}-kept-{n}";
+            Directory.Move(path, keptPath);
+            Log.Warning("Not sure that every bot has the data of the previous install, so it stays in {KeptPath}", keptPath);
         }
 
         private static void CleanupTempDir(string? tempDir)

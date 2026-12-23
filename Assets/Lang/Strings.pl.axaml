@@ -120,6 +120,7 @@
     <x:String x:Key="Error_RootFolder">Wybierz folder dla bota, a nie katalog główny dysku.</x:String>
     <x:String x:Key="Error_NotEnoughSpace">Za mało miejsca na dysku: potrzeba {0}, wolne {1}. Zwolnij miejsce lub wybierz inny folder.</x:String>
     <x:String x:Key="Error_Extract">Nie udało się rozpakować pobranego pliku: {0}</x:String>
+    <x:String x:Key="Error_RollbackFailed">Poprzednia wersja ze wszystkimi Twoimi danymi jest w {1}. Zamknij programy, które używają tego folderu, a potem kliknij Pobierz i zainstaluj. ({0})</x:String>
 
     <!-- Patreon and NadeKloud -->
     <x:String x:Key="MainWindow_PatreonTip">Wesprzyj Nadeko na Patreonie</x:String>

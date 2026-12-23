@@ -120,6 +120,7 @@
     <x:String x:Key="Error_RootFolder">Elige una carpeta para el bot, no la raíz de una unidad.</x:String>
     <x:String x:Key="Error_NotEnoughSpace">No hay suficiente espacio en disco: se necesitan {0} y hay {1} libres. Libera espacio o elige otra carpeta.</x:String>
     <x:String x:Key="Error_Extract">No se pudo extraer la descarga: {0}</x:String>
+    <x:String x:Key="Error_RollbackFailed">La versión anterior, con todos tus datos, está en {1}. Cierra los programas que usen esta carpeta y luego haz clic en Descargar e instalar. ({0})</x:String>
 
     <!-- Patreon and NadeKloud -->
     <x:String x:Key="MainWindow_PatreonTip">Apoya a Nadeko en Patreon</x:String>

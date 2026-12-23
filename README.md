@@ -54,6 +54,7 @@ The dots at the top right show whether **ffmpeg**, **yt-dlp** and a **js** runti
 | Changelog of the latest NadekoBot release | `Documents/upeko/cache/` |
 | Lock file that stops a second Upeko | `Documents/upeko/upeko.lock` |
 | Previous version of a bot after an update | `.old-<bot name>` next to the bot's folder |
+| Previous version that Upeko 1.3.0 or older made, or that possibly holds data that a bot lost. Upeko never deletes it. When your bot has all its data, you can delete it | `.old-<bot name>-kept-<number>` next to the bot's folder |
 
 Removing an instance in Upeko does not delete the bot's folder.
 
