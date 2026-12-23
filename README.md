@@ -1,7 +1,7 @@
 # Upeko - NadekoBot Installer
 
 Upeko is a desktop app that installs, updates and runs [NadekoBot](https://nadeko.bot) for you.
-It works on Windows, macOS and Linux and is built with .NET 8 and Avalonia UI.
+It works on Windows, macOS and Linux and is built with .NET 10 and Avalonia UI.
 
 ## Download
 
@@ -10,8 +10,8 @@ Get the latest build for your system from the [releases page](https://github.com
 | System | File |
 | --- | --- |
 | Windows | `upeko-win-x64.exe` (or `upeko-win-arm64.exe`) |
-| macOS | `upeko-osx-arm64.app.zip` for Apple Silicon, `upeko-osx-x64.app.zip` for Intel |
-| Linux | `upeko-linux-x64` (or `upeko-linux-arm64`); run `chmod +x` on it first |
+| macOS | `upeko-osx-arm64.app.zip` for Apple Silicon, `upeko-osx-x64.app.zip` for Intel; needs macOS 12 or later |
+| Linux | `upeko-linux-x64` (or `upeko-linux-arm64`); run `chmod +x` on it first; needs glibc 2.27 or later |
 
 ## Features
 
@@ -60,13 +60,15 @@ Removing an instance in Upeko does not delete the bot's folder.
 
 ## Development
 
-You need the [.NET 8 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/8.0) (a newer SDK works too).
+You need the [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) (a newer SDK works too).
 
 ```bash
 git clone https://github.com/nadeko-bot/upeko.git
 cd upeko
 dotnet run
 ```
+
+Run the tests with `dotnet run --project tests`.
 
 Release builds are trimmed single-file executables. Before a release, check that a trimmed build still works:
 
@@ -83,6 +85,7 @@ Pushing a tag (for example `1.2.0`) makes the GitHub workflow build all platform
 - `ViewModels/MusicPrereqs/`: ffmpeg, yt-dlp and deno checks and installers
 - `Services/`: NadekoBot downloads and updates (`UpdateChecker`), settings (`JsonBotRepository`), translations
 - `Assets/Lang/`: UI strings, one file per language. Add a new string to every file.
+- `tests/`: tests of the bot install, its backups and the import from the old updater
 - `packaging/`: macOS app bundle and Linux `.desktop` files
 
 ## Help

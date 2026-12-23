@@ -9,7 +9,7 @@ on:
     branches: master
 
 env:
-  DOTNET_VERSION: '8.0.x'
+  DOTNET_VERSION: '10.0.x'
 
 jobs:
   test:
@@ -23,10 +23,10 @@ jobs:
 
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
 
     - name: Setup .NET
-      uses: actions/setup-dotnet@v4
+      uses: actions/setup-dotnet@v6
       with:
         dotnet-version: ${{ env.DOTNET_VERSION }}
 
@@ -42,40 +42,44 @@ jobs:
 
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
 
     - name: Setup .NET
-      uses: actions/setup-dotnet@v4
+      uses: actions/setup-dotnet@v6
       with:
         dotnet-version: ${{ env.DOTNET_VERSION }}
 
-    - name: Build
-      if: "!startsWith(github.ref, 'refs/tags/')"
-      run: dotnet build -r ${{ matrix.runtime }} -c Release
+    # A push to master makes the same files as a release, so that a tag runs no untested step before "Create Release".
+    - name: Set the version
+      run: |
+        if [ "$GITHUB_REF_TYPE" = tag ]; then
+          echo "VERSION=$GITHUB_REF_NAME" >> "$GITHUB_ENV"
+        else
+          echo "VERSION=$(dotnet msbuild upeko.csproj -getProperty:Version)" >> "$GITHUB_ENV"
+        fi
 
     - name: Publish
-      if: startsWith(github.ref, 'refs/tags/')
       run: |
         dotnet publish -c Release -r ${{ matrix.runtime }} \
           --self-contained \
-          -p:Version=${{ github.ref_name }} \
+          -p:Version="$VERSION" \
           -o publish-output
 
     - name: Rename executable for Windows
-      if: startsWith(github.ref, 'refs/tags/') && contains(matrix.runtime, 'win')
+      if: contains(matrix.runtime, 'win')
       run: |
         mkdir -p upeko-${{ matrix.runtime }}
         cp publish-output/upeko.exe upeko-${{ matrix.runtime }}/upeko-${{ matrix.runtime }}.exe
 
     - name: Rename executable for Linux/Mac
-      if: startsWith(github.ref, 'refs/tags/') && (contains(matrix.runtime, 'linux') || contains(matrix.runtime, 'osx'))
+      if: contains(matrix.runtime, 'linux') || contains(matrix.runtime, 'osx')
       run: |
         mkdir -p upeko-${{ matrix.runtime }}
         cp publish-output/upeko upeko-${{ matrix.runtime }}/upeko-${{ matrix.runtime }}
         chmod +x upeko-${{ matrix.runtime }}/upeko-${{ matrix.runtime }}
 
     - name: Create macOS .app bundle
-      if: startsWith(github.ref, 'refs/tags/') && contains(matrix.runtime, 'osx')
+      if: contains(matrix.runtime, 'osx')
       run: |
         APP="Upeko.app"
         mkdir -p "$APP/Contents/MacOS"
@@ -83,42 +87,95 @@ jobs:
         cp publish-output/upeko "$APP/Contents/MacOS/upeko"
         chmod +x "$APP/Contents/MacOS/upeko"
         cp packaging/osx/upeko.icns "$APP/Contents/Resources/upeko.icns"
-        sed "s/VERSION_PLACEHOLDER/${{ github.ref_name }}/g" packaging/osx/Info.plist > "$APP/Contents/Info.plist"
+        sed "s/VERSION_PLACEHOLDER/$VERSION/g" packaging/osx/Info.plist > "$APP/Contents/Info.plist"
         mkdir -p upeko-${{ matrix.runtime }}-app
         cd upeko-${{ matrix.runtime }}-app
         zip -r upeko-${{ matrix.runtime }}.app.zip "../$APP"
 
     - name: Upload Artifact
-      if: startsWith(github.ref, 'refs/tags/')
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: upeko-${{ matrix.runtime }}
         path: upeko-${{ matrix.runtime }}
 
     - name: Upload macOS .app Artifact
-      if: startsWith(github.ref, 'refs/tags/') && contains(matrix.runtime, 'osx')
-      uses: actions/upload-artifact@v4
+      if: contains(matrix.runtime, 'osx')
+      uses: actions/upload-artifact@v7
       with:
         name: upeko-${{ matrix.runtime }}-app
         path: upeko-${{ matrix.runtime }}-app
+
+  start:
+    name: Start
+    needs: build
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            program: upeko-linux-x64
+            file: upeko-linux-x64
+          - os: windows-latest
+            program: upeko-win-x64
+            file: upeko-win-x64.exe
+          - os: macos-latest
+            program: upeko-osx-arm64
+            file: upeko-osx-arm64
+
+    steps:
+    - name: Download the program
+      uses: actions/download-artifact@v8
+      with:
+        name: ${{ matrix.program }}
+        path: app
+
+    # Trimming can break the program in a way that no build step shows. Upeko logs its update check
+    # one second after the window opens.
+    - name: Start Upeko
+      shell: bash
+      run: |
+        run=
+        if [ "$RUNNER_OS" = Linux ]; then
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb > /dev/null
+          run="xvfb-run -a"
+        fi
+        mkdir -p ~/Documents
+        chmod +x app/${{ matrix.file }}
+        $run app/${{ matrix.file }} > output.txt 2>&1 &
+        for _ in $(seq 60); do
+          sleep 1
+          if grep -qsE "Upeko (is up to date|update available)|Error checking for Upeko" ~/Documents/upeko/logs/*.log; then
+            sleep 5
+            started=yes
+            break
+          fi
+        done
+        cat output.txt ~/Documents/upeko/logs/*.log || true
+        if [ -z "$started" ] || grep -q "\[FTL\]" ~/Documents/upeko/logs/*.log || ! kill -0 $!; then
+          echo "::error::Upeko did not start, or stopped."
+          exit 1
+        fi
+        kill $! || true
 
   create-release:
     name: Create Release
     needs:
       - build
       - test
+      - start
     if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     steps:
       - name: Download all artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: 'upeko-*'
           path: artifacts
 
       - name: Create Release
         id: create_release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         if: startsWith(github.ref, 'refs/tags/')
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

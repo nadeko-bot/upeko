@@ -196,7 +196,7 @@
                                                  Classes.invalid="{Binding HasTokenError}"
                                                  PasswordChar="•"
                                                  Text="{Binding TokenInput}"
-                                                 Watermark="{DynamicResource BotView_TokenPlaceholder}"
+                                                 PlaceholderText="{DynamicResource BotView_TokenPlaceholder}"
                                                  FontFamily="JetBrains Mono,Consolas,monospace"
                                                  FontSize="11">
                                             <TextBox.KeyBindings>
