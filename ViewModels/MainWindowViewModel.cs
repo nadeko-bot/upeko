@@ -315,6 +315,9 @@ public partial class MainWindowViewModel : ViewModelBase
     private void ConfirmDelete()
     {
         IsDeleteModalOpen = false;
+        if (IsInstallRunning())
+            return;
+
         if (CurrentView is BotViewModel detail)
         {
             _botListViewModel.RemoveBot(detail);
@@ -328,6 +331,9 @@ public partial class MainWindowViewModel : ViewModelBase
     /// </summary>
     public bool RequestExit()
     {
+        if (IsInstallRunning())
+            return false;
+
         var running = _botListViewModel.Bots.Count(b => b.IsRunning);
         if (running == 0)
             return true;
@@ -335,6 +341,18 @@ public partial class MainWindowViewModel : ViewModelBase
         RunningBotCount = running;
         IsExitModalOpen = true;
         return false;
+    }
+
+    /// <summary>
+    /// True, with a message to the user, while the files of a bot are replaced.
+    /// </summary>
+    private bool IsInstallRunning()
+    {
+        if (!_botListViewModel.Bots.Any(b => b.IsInstalling))
+            return false;
+
+        ShowToast(Loc["Toast_InstallRunning"]);
+        return true;
     }
 
     [RelayCommand]
@@ -347,6 +365,10 @@ public partial class MainWindowViewModel : ViewModelBase
     private void ConfirmExit()
     {
         IsExitModalOpen = false;
+        // The install possibly started while the dialog was open.
+        if (IsInstallRunning())
+            return;
+
         StopBotsForExit();
         CloseRequested?.Invoke();
     }

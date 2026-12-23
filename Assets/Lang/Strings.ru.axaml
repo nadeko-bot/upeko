@@ -116,6 +116,7 @@
     <x:String x:Key="Toast_BotInstalled">{0} готов (v{1})</x:String>
     <x:String x:Key="Toast_DownloadCancelled">Скачивание отменено</x:String>
     <x:String x:Key="Toast_DownloadFailed">Не удалось скачать: {0}</x:String>
+    <x:String x:Key="Toast_InstallRunning">Идёт установка NadekoBot. Дождитесь её окончания, затем повторите попытку.</x:String>
     <x:String x:Key="Error_DownloadInProgress">Уже идёт другое скачивание. Дождитесь его завершения.</x:String>
     <x:String x:Key="Error_NoAssets">У последней версии NadekoBot пока нет файлов для скачивания. Попробуйте позже.</x:String>
     <x:String x:Key="Error_NoAssetForPlatform">Для этой системы нет сборки последней версии NadekoBot ({0}).</x:String>

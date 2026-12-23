@@ -91,7 +91,7 @@ public sealed class LegacyImportTests : IDisposable
         MakeLegacyBot(Bot, "alice");
 
         using (Lock(LegacyDb, Path.Combine(Bot, "system")))
-            Assert.Throws<IOException>(() => _folder.Install("v1"));
+            Assert.Throws<InstallException>(() => _folder.Install("v1"));
 
         Assert.Null(Read(Bot, "NadekoBot"));
         Assert.Equal("alice", Read(LegacyDb));

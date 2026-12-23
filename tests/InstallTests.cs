@@ -92,7 +92,7 @@ public sealed class InstallTests : IDisposable
     {
         MakeBot(Bot, "v1", "alice");
         _folder.Install("v2");
-        UpdateChecker.RemoveBackupMarker(Backup);
+        BotInstaller.RemoveBackupMarker(Backup);
 
         _folder.Install("v3");
 

@@ -43,6 +43,13 @@ public partial class BotViewModel : ViewModelBase, IDisposable
     [NotifyPropertyChangedFor(nameof(CanChangePath))]
     private bool _isProgressVisible;
 
+    /// <summary>
+    /// True while the files of the bot are replaced. A change to them now would get lost.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanSaveToken))]
+    private bool _isInstalling;
+
     [ObservableProperty]
     private double _progressValue;
 
@@ -126,7 +133,7 @@ public partial class BotViewModel : ViewModelBase, IDisposable
     public bool CanChangePath => !IsRunning && !IsProgressVisible;
     public bool IsUpdateAvailable => IsBotDownloaded && UpdateChecker.Instance.IsUpdateAvailable(Bot?.Version);
     public bool IsBotDownloaded => !string.IsNullOrWhiteSpace(Bot?.Version);
-    public bool CanSaveToken => !string.IsNullOrWhiteSpace(TokenInput) && TokenInput.Trim() != _savedToken;
+    public bool CanSaveToken => !IsInstalling && !string.IsNullOrWhiteSpace(TokenInput) && TokenInput.Trim() != _savedToken;
     public bool HasTokenError => TokenError is not null;
     public bool ShowTokenNeeded => NeedsToken && IsReady;
     public bool HasLog => LogText.Length > 0;
@@ -221,6 +228,13 @@ public partial class BotViewModel : ViewModelBase, IDisposable
         if (!IsReady)
             return;
 
+        // Another bot in the list can have the same folder.
+        if (UpdateChecker.Instance.IsInstallingTo(BotPath))
+        {
+            Parent.ShowToast(Loc["Toast_InstallRunning"]);
+            return;
+        }
+
         if (!File.Exists(ExecutablePath))
         {
             _ = ReloadVersionFromPathAsync();
@@ -254,7 +268,7 @@ public partial class BotViewModel : ViewModelBase, IDisposable
 
         Output.Clear();
         FlushLog();
-        UpdateChecker.RemoveBackupMarker(BotPath);
+        BotInstaller.RemoveBackupMarker(BotPath);
 
         var process = new Process { StartInfo = psi, EnableRaisingEvents = true };
         process.OutputDataReceived += (_, e) =>
@@ -535,7 +549,7 @@ public partial class BotViewModel : ViewModelBase, IDisposable
     private void SaveToken()
     {
         var token = TokenInput.Trim();
-        if (token.Length == 0 || token == _savedToken)
+        if (IsInstalling || token.Length == 0 || token == _savedToken)
             return;
 
         if (!CredsFile.LooksLikeToken(token))
@@ -863,6 +877,7 @@ public partial class BotViewModel : ViewModelBase, IDisposable
         async Task StopBeforeInstall()
         {
             installStarted = true;
+            IsInstalling = true;
             if (_process is null)
                 return;
             stoppedForUpdate = true;
@@ -881,6 +896,7 @@ public partial class BotViewModel : ViewModelBase, IDisposable
         }
 
         _isDownloading = false;
+        IsInstalling = false;
         IsProgressVisible = false;
 
         // A failed install can also change the folder: it can bring back a previous install, or fail to do so.

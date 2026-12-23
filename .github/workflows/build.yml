@@ -119,9 +119,9 @@ jobs:
           - os: windows-latest
             program: upeko-win-x64
             file: upeko-win-x64.exe
-          - os: macos-latest
-            program: upeko-osx-arm64
-            file: upeko-osx-arm64
+          - os: macos-26-intel
+            program: upeko-osx-x64
+            file: upeko-osx-x64
 
     steps:
     - name: Download the program
@@ -130,33 +130,36 @@ jobs:
         name: ${{ matrix.program }}
         path: app
 
-    # Trimming can break the program in a way that no build step shows. Upeko logs its update check
-    # one second after the window opens.
+    - name: Checkout code
+      uses: actions/checkout@v7
+      with:
+        path: source
+
     - name: Start Upeko
       shell: bash
-      run: |
-        run=
-        if [ "$RUNNER_OS" = Linux ]; then
-          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb > /dev/null
-          run="xvfb-run -a"
-        fi
-        mkdir -p ~/Documents
-        chmod +x app/${{ matrix.file }}
-        $run app/${{ matrix.file }} > output.txt 2>&1 &
-        for _ in $(seq 60); do
-          sleep 1
-          if grep -qsE "Upeko (is up to date|update available)|Error checking for Upeko" ~/Documents/upeko/logs/*.log; then
-            sleep 5
-            started=yes
-            break
-          fi
-        done
-        cat output.txt ~/Documents/upeko/logs/*.log || true
-        if [ -z "$started" ] || grep -q "\[FTL\]" ~/Documents/upeko/logs/*.log || ! kill -0 $!; then
-          echo "::error::Upeko did not start, or stopped."
-          exit 1
-        fi
-        kill $! || true
+      run: source/.github/start-check.sh app/${{ matrix.file }}
+
+  # Most Macs are Apple Silicon, but GitHub does not always have such a machine free. So this job does not stop a release.
+  start-apple-silicon:
+    name: Start (Apple Silicon, optional)
+    needs: build
+    runs-on: macos-latest
+    continue-on-error: true
+
+    steps:
+    - name: Download the program
+      uses: actions/download-artifact@v8
+      with:
+        name: upeko-osx-arm64
+        path: app
+
+    - name: Checkout code
+      uses: actions/checkout@v7
+      with:
+        path: source
+
+    - name: Start Upeko
+      run: source/.github/start-check.sh app/upeko-osx-arm64
 
   create-release:
     name: Create Release

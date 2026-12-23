@@ -116,6 +116,7 @@
     <x:String x:Key="Toast_BotInstalled">{0} jest gotowy (v{1})</x:String>
     <x:String x:Key="Toast_DownloadCancelled">Pobieranie anulowane</x:String>
     <x:String x:Key="Toast_DownloadFailed">Pobieranie nie powiodło się: {0}</x:String>
+    <x:String x:Key="Toast_InstallRunning">Trwa instalacja NadekoBota. Poczekaj, aż się zakończy, a potem spróbuj ponownie.</x:String>
     <x:String x:Key="Error_DownloadInProgress">Trwa już inne pobieranie. Poczekaj, aż się zakończy.</x:String>
     <x:String x:Key="Error_NoAssets">Najnowsze wydanie NadekoBot nie ma jeszcze plików do pobrania. Spróbuj później.</x:String>
     <x:String x:Key="Error_NoAssetForPlatform">Najnowsze wydanie NadekoBot nie ma wersji dla tego systemu ({0}).</x:String>

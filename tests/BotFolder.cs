@@ -11,7 +11,7 @@ public sealed class BotFolder : IDisposable
     public string Swap => Path.Combine(Root, ".updating-bot");
 
     public void Install(string version)
-        => Services.UpdateChecker.InstallExtractedRelease(MakeRelease(version), Bot, "mybot");
+        => Services.BotInstaller.Install(MakeRelease(version), Bot, "mybot");
 
     private string MakeRelease(string version)
     {
