@@ -139,28 +139,6 @@ jobs:
       shell: bash
       run: source/.github/start-check.sh app/${{ matrix.file }}
 
-  # Most Macs are Apple Silicon, but GitHub does not always have such a machine free. So this job does not stop a release.
-  start-apple-silicon:
-    name: Start (Apple Silicon, optional)
-    needs: build
-    runs-on: macos-latest
-    continue-on-error: true
-
-    steps:
-    - name: Download the program
-      uses: actions/download-artifact@v8
-      with:
-        name: upeko-osx-arm64
-        path: app
-
-    - name: Checkout code
-      uses: actions/checkout@v7
-      with:
-        path: source
-
-    - name: Start Upeko
-      run: source/.github/start-check.sh app/upeko-osx-arm64
-
   create-release:
     name: Create Release
     needs:
