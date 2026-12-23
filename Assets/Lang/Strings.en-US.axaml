@@ -90,6 +90,8 @@
     <x:String x:Key="Toast_InstanceCreated">Instance created</x:String>
     <x:String x:Key="Toast_InstanceDeleted">Instance deleted</x:String>
     <x:String x:Key="Toast_RecoveredFromBackup">Settings were damaged and have been restored from a backup</x:String>
+    <x:String x:Key="Toast_ImportFailed">The data of these bots could not be imported: {0}. Nothing was deleted. Close the old updater and its bots, then click Download &amp; Install.</x:String>
+    <x:String x:Key="Toast_LegacyListFailed">The bot list of the old updater could not be read. Your bots were not changed. Click Create Instance, then select the folder of your old bot with Browse.</x:String>
     <x:String x:Key="Toast_ResumingBots">Starting bots from your last session: {0}</x:String>
 
     <!-- Notices and errors -->
@@ -121,6 +123,7 @@
     <x:String x:Key="Error_NotEnoughSpace">Not enough disk space: {0} needed, {1} free. Free up space or choose another folder.</x:String>
     <x:String x:Key="Error_Extract">Could not extract the download: {0}</x:String>
     <x:String x:Key="Error_RollbackFailed">The previous version, with all your data, is in {1}. Close programs that use this folder, then click Download &amp; Install. ({0})</x:String>
+    <x:String x:Key="Error_LegacyImport">The data of the old updater could not be imported, and nothing was deleted. Close the old updater and its bot, then try again. ({0})</x:String>
 
     <!-- Patreon and NadeKloud -->
     <x:String x:Key="MainWindow_PatreonTip">Support Nadeko on Patreon</x:String>

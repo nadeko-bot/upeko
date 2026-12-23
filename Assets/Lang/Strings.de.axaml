@@ -90,6 +90,8 @@
     <x:String x:Key="Toast_InstanceCreated">Instanz erstellt</x:String>
     <x:String x:Key="Toast_InstanceDeleted">Instanz gelöscht</x:String>
     <x:String x:Key="Toast_RecoveredFromBackup">Die Einstellungen waren beschädigt und wurden aus einer Sicherung wiederhergestellt</x:String>
+    <x:String x:Key="Toast_ImportFailed">Die Daten dieser Bots konnten nicht importiert werden: {0}. Es wurde nichts gelöscht. Schließen Sie den alten Updater und seine Bots und klicken Sie dann auf Herunterladen und installieren.</x:String>
+    <x:String x:Key="Toast_LegacyListFailed">Die Bot-Liste des alten Updaters konnte nicht gelesen werden. Ihre Bots wurden nicht verändert. Klicken Sie auf Instanz erstellen und wählen Sie dann mit Durchsuchen den Ordner Ihres alten Bots aus.</x:String>
     <x:String x:Key="Toast_ResumingBots">Bots der letzten Sitzung werden gestartet: {0}</x:String>
 
     <!-- Notices and errors -->
@@ -121,6 +123,7 @@
     <x:String x:Key="Error_NotEnoughSpace">Nicht genug Speicherplatz: {0} benötigt, {1} frei. Geben Sie Speicher frei oder wählen Sie einen anderen Ordner.</x:String>
     <x:String x:Key="Error_Extract">Der Download konnte nicht entpackt werden: {0}</x:String>
     <x:String x:Key="Error_RollbackFailed">Die vorherige Version mit allen Ihren Daten liegt in {1}. Schließen Sie Programme, die diesen Ordner verwenden, und klicken Sie dann auf Herunterladen und installieren. ({0})</x:String>
+    <x:String x:Key="Error_LegacyImport">Die Daten des alten Updaters konnten nicht importiert werden, und es wurde nichts gelöscht. Schließen Sie den alten Updater und seinen Bot und versuchen Sie es dann erneut. ({0})</x:String>
 
     <!-- Patreon and NadeKloud -->
     <x:String x:Key="MainWindow_PatreonTip">Nadeko auf Patreon unterstützen</x:String>

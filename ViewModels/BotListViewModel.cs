@@ -34,6 +34,10 @@ public partial class BotListViewModel : ViewModelBase
 
         if (_botRepository.RecoveredFromBackup)
             _main.ShowToast(Loc["Toast_RecoveredFromBackup"], ToastKind.Info);
+        else if (_botRepository.LegacyListFailed)
+            _main.ShowToast(Loc["Toast_LegacyListFailed"], ToastKind.Error);
+        else if (_botRepository.FailedImports.Count > 0)
+            _main.ShowToast(string.Format(Loc["Toast_ImportFailed"], string.Join(", ", _botRepository.FailedImports)), ToastKind.Error);
 
         Bots = new ObservableCollection<BotViewModel>();
         LoadBots();

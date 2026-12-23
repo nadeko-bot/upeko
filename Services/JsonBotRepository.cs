@@ -13,6 +13,10 @@ namespace upeko.Services
     public class JsonBotRepository : IBotRepository
     {
         public bool RecoveredFromBackup { get; private set; }
+        public bool LegacyListFailed { get; private set; }
+        public IReadOnlyList<string> FailedImports => _failedImports;
+
+        private readonly List<string> _failedImports = [];
         private const int MaxBackups = 5;
 
         private readonly string _legacyBotsJsonPath;
@@ -93,8 +97,8 @@ namespace upeko.Services
                 catch (Exception ex)
                 {
                     // If there's an error reading the file, continue to the next option
-                    // todo: Show an error message box
                     Log.Error(ex, "Error migrating legacy bots");
+                    LegacyListFailed = true;
                 }
             }
 
@@ -107,76 +111,18 @@ namespace upeko.Services
         {
             foreach (var bot in bots)
             {
-                var botPath = bot.PathUri;
-                if (string.IsNullOrWhiteSpace(botPath))
-                    continue;
-
-                if (!Directory.Exists(botPath))
+                if (string.IsNullOrWhiteSpace(bot.PathUri) || !LegacyImport.HasLegacyData(bot.PathUri))
                     continue;
 
                 try
                 {
-                    // 1. Move system/creds.yml to system/data/creds.yml if it exists
-                    var systemFolder = Path.Combine(botPath, "system");
-                    var systemDataFolder = Path.Combine(systemFolder, "data");
-                    var oldCredsPath = Path.Combine(systemFolder, "creds.yml");
-                    var newCredsPath = Path.Combine(systemDataFolder, "creds.yml");
-
-                    if (File.Exists(oldCredsPath) && Directory.Exists(systemDataFolder))
-                    {
-                        // Ensure target directory exists
-                        Directory.CreateDirectory(Path.GetDirectoryName(newCredsPath)!);
-
-                        // Move the file
-                        if (!File.Exists(newCredsPath))
-                        {
-                            File.Move(oldCredsPath, newCredsPath);
-                        }
-                        else
-                        {
-                            // If file already exists at destination, make a backup and replace
-                            var backupPath = newCredsPath + ".bak";
-                            if (File.Exists(backupPath))
-                                File.Delete(backupPath);
-
-                            File.Move(newCredsPath, backupPath);
-                            File.Move(oldCredsPath, newCredsPath);
-                        }
-                    }
-
-                    // 2. Move system/data folder contents to the base folder
-                    if (Directory.Exists(systemDataFolder))
-                    {
-                        // Create data folder in base directory if it doesn't exist
-                        var baseDataFolder = Path.Combine(botPath, "data");
-                        if (Directory.Exists(baseDataFolder))
-                        {
-                            Directory.Delete(baseDataFolder, true);
-                        }
-
-                        Directory.Move(systemDataFolder, baseDataFolder);
-                    }
-
-                    // 3. Remove all Windows shortcuts in the base folder
-                    foreach (var file in Directory.GetFiles(botPath, "*.lnk"))
-                    {
-                        File.Delete(file);
-                    }
-
-                    // 4. Remove the system folder
-                    if (Directory.Exists(systemFolder))
-                    {
-                        // Make sure we're done with all operations before deleting
-                        Directory.Delete(systemFolder, true);
-                    }
-
-                    // 5. Mark migration as complete (optional: could set a flag in the bot model)
-                    Log.Information("Successfully migrated legacy data for bot at {BotPath}", botPath);
+                    LegacyImport.Import(bot.PathUri);
                 }
                 catch (Exception ex)
                 {
-                    // Log the error but continue with other bots
-                    Log.Error(ex, "Error migrating bot at {BotPath}", botPath);
+                    // The install of the bot tries the import again.
+                    Log.Error(ex, "Error migrating bot at {BotPath}", bot.PathUri);
+                    _failedImports.Add(bot.Name);
                 }
             }
         }

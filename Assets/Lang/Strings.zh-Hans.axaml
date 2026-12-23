@@ -90,6 +90,8 @@
     <x:String x:Key="Toast_InstanceCreated">实例已创建</x:String>
     <x:String x:Key="Toast_InstanceDeleted">实例已删除</x:String>
     <x:String x:Key="Toast_RecoveredFromBackup">设置已损坏，已从备份中恢复</x:String>
+    <x:String x:Key="Toast_ImportFailed">无法导入以下机器人的数据：{0}。没有删除任何内容。请关闭旧版更新程序及其机器人，然后点击“下载并安装”。</x:String>
+    <x:String x:Key="Toast_LegacyListFailed">无法读取旧版更新程序的机器人列表。您的机器人未被更改。请点击“创建实例”，然后用“浏览”选择旧机器人的文件夹。</x:String>
     <x:String x:Key="Toast_ResumingBots">正在启动上次运行的机器人：{0} 个</x:String>
 
     <!-- Notices and errors -->
@@ -121,6 +123,7 @@
     <x:String x:Key="Error_NotEnoughSpace">磁盘空间不足：需要 {0}，可用 {1}。请释放空间或选择其他文件夹。</x:String>
     <x:String x:Key="Error_Extract">无法解压下载的文件：{0}</x:String>
     <x:String x:Key="Error_RollbackFailed">之前的版本及您的所有数据位于 {1}。请关闭正在使用该文件夹的程序，然后点击“下载并安装”。（{0}）</x:String>
+    <x:String x:Key="Error_LegacyImport">无法导入旧版更新程序的数据，没有删除任何内容。请关闭旧版更新程序及其机器人，然后重试。（{0}）</x:String>
 
     <!-- Patreon and NadeKloud -->
     <x:String x:Key="MainWindow_PatreonTip">在 Patreon 上支持 Nadeko</x:String>

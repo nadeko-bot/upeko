@@ -90,6 +90,8 @@
     <x:String x:Key="Toast_InstanceCreated">Instancja utworzona</x:String>
     <x:String x:Key="Toast_InstanceDeleted">Instancja usunięta</x:String>
     <x:String x:Key="Toast_RecoveredFromBackup">Ustawienia były uszkodzone i zostały przywrócone z kopii zapasowej</x:String>
+    <x:String x:Key="Toast_ImportFailed">Nie udało się zaimportować danych tych botów: {0}. Niczego nie usunięto. Zamknij stary program aktualizujący i jego boty, a potem kliknij Pobierz i zainstaluj.</x:String>
+    <x:String x:Key="Toast_LegacyListFailed">Nie udało się odczytać listy botów starego programu aktualizującego. Twoje boty nie zostały zmienione. Kliknij Utwórz instancję, a potem wybierz folder starego bota przyciskiem Przeglądaj.</x:String>
     <x:String x:Key="Toast_ResumingBots">Uruchamianie botów z ostatniej sesji: {0}</x:String>
 
     <!-- Notices and errors -->
@@ -121,6 +123,7 @@
     <x:String x:Key="Error_NotEnoughSpace">Za mało miejsca na dysku: potrzeba {0}, wolne {1}. Zwolnij miejsce lub wybierz inny folder.</x:String>
     <x:String x:Key="Error_Extract">Nie udało się rozpakować pobranego pliku: {0}</x:String>
     <x:String x:Key="Error_RollbackFailed">Poprzednia wersja ze wszystkimi Twoimi danymi jest w {1}. Zamknij programy, które używają tego folderu, a potem kliknij Pobierz i zainstaluj. ({0})</x:String>
+    <x:String x:Key="Error_LegacyImport">Nie udało się zaimportować danych starego programu aktualizującego i niczego nie usunięto. Zamknij stary program aktualizujący i jego bota, a potem spróbuj ponownie. ({0})</x:String>
 
     <!-- Patreon and NadeKloud -->
     <x:String x:Key="MainWindow_PatreonTip">Wesprzyj Nadeko na Patreonie</x:String>

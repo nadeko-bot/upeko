@@ -90,6 +90,8 @@
     <x:String x:Key="Toast_InstanceCreated">Экземпляр создан</x:String>
     <x:String x:Key="Toast_InstanceDeleted">Экземпляр удалён</x:String>
     <x:String x:Key="Toast_RecoveredFromBackup">Настройки были повреждены и восстановлены из резервной копии</x:String>
+    <x:String x:Key="Toast_ImportFailed">Не удалось импортировать данные этих ботов: {0}. Ничего не удалено. Закройте старую программу обновления и её ботов, затем нажмите «Скачать и установить».</x:String>
+    <x:String x:Key="Toast_LegacyListFailed">Не удалось прочитать список ботов старой программы обновления. Ваши боты не изменены. Нажмите «Создать экземпляр», затем выберите папку старого бота кнопкой «Обзор».</x:String>
     <x:String x:Key="Toast_ResumingBots">Запуск ботов прошлой сессии: {0}</x:String>
 
     <!-- Notices and errors -->
@@ -121,6 +123,7 @@
     <x:String x:Key="Error_NotEnoughSpace">Недостаточно места на диске: нужно {0}, свободно {1}. Освободите место или выберите другую папку.</x:String>
     <x:String x:Key="Error_Extract">Не удалось распаковать скачанный файл: {0}</x:String>
     <x:String x:Key="Error_RollbackFailed">Предыдущая версия со всеми вашими данными находится в {1}. Закройте программы, которые используют эту папку, затем нажмите «Скачать и установить». ({0})</x:String>
+    <x:String x:Key="Error_LegacyImport">Не удалось импортировать данные старой программы обновления, ничего не удалено. Закройте старую программу обновления и её бота, затем повторите попытку. ({0})</x:String>
 
     <!-- Patreon and NadeKloud -->
     <x:String x:Key="MainWindow_PatreonTip">Поддержать Nadeko на Patreon</x:String>

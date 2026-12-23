@@ -337,7 +337,7 @@ namespace upeko.Services
         /// The new install is complete before the old one moves, so a failure or a killed upeko
         /// never leaves a bot with a part of its data.
         /// </summary>
-        private static void InstallExtractedRelease(string releaseDir, string botPath, string botName)
+        public static void InstallExtractedRelease(string releaseDir, string botPath, string botName)
         {
             if (!Directory.Exists(releaseDir))
                 throw new DirectoryNotFoundException(string.Format(Loc["Error_Extract"], Path.GetFileName(releaseDir)));
@@ -356,6 +356,8 @@ namespace upeko.Services
 
             if (Directory.Exists(swapPath) && !TryMoveBack(swapPath, botPath))
                 KeepBackup(swapPath, backupPath);
+
+            ImportLegacyData(botPath);
 
             if (Directory.Exists(backupPath))
             {
@@ -393,6 +395,27 @@ namespace upeko.Services
             {
                 // The update itself is complete. The next one deals with the folder.
                 Log.Warning(ex, "Could not finish the backup {BackupPath}", backupPath);
+            }
+        }
+
+        /// <summary>
+        /// The import at the first start of upeko fails when the bot of the old updater still runs.
+        /// Without a new try, the update would install a bot without the user's data.
+        /// </summary>
+        private static void ImportLegacyData(string botPath)
+        {
+            // A bot in the folder itself is newer than the one in the system folder, and so is its data.
+            var installed = File.Exists(Path.Combine(botPath, PlatformSpecific.GetExecutableName()));
+            if (installed || !LegacyImport.HasLegacyData(botPath))
+                return;
+
+            try
+            {
+                LegacyImport.Import(botPath);
+            }
+            catch (Exception ex)
+            {
+                throw new IOException(string.Format(Loc["Error_LegacyImport"], ex.Message), ex);
             }
         }
 
@@ -477,9 +500,13 @@ namespace upeko.Services
         /// </summary>
         private static bool CanDeleteBackup(string backupPath, string botPath)
         {
+            if (LegacyImport.HasLegacyData(backupPath) || LegacyImport.HasKeptData(backupPath))
+                return false;
+
+            // Without a data folder, the user possibly selected a folder with other files as the bot folder.
             var backupData = Path.Combine(backupPath, "data");
             if (!Directory.Exists(backupData))
-                return true;
+                return Directory.EnumerateFileSystemEntries(backupPath).All(e => Path.GetFileName(e) == BackupMarkerName);
 
             // Upeko 1.3.0 and older copied the data after the swap and wrote no marker, so such a backup can come
             // from an update that failed. It can also belong to a different bot with the same name.
@@ -506,11 +533,7 @@ namespace upeko.Services
         /// </summary>
         private static void KeepBackup(string path, string backupPath)
         {
-            var n = 1;
-            while (Directory.Exists($"{backupPath}-kept-{n}"))
-                n++;
-
-            var keptPath = $"{backupPath}-kept-{n}";
+            var keptPath = LegacyImport.NextKeptPath(backupPath);
             Directory.Move(path, keptPath);
             Log.Warning("Not sure that every bot has the data of the previous install, so it stays in {KeptPath}", keptPath);
         }

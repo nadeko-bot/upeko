@@ -90,6 +90,8 @@
     <x:String x:Key="Toast_InstanceCreated">Instance créée</x:String>
     <x:String x:Key="Toast_InstanceDeleted">Instance supprimée</x:String>
     <x:String x:Key="Toast_RecoveredFromBackup">Les paramètres étaient endommagés et ont été restaurés depuis une sauvegarde</x:String>
+    <x:String x:Key="Toast_ImportFailed">Les données de ces bots n'ont pas pu être importées : {0}. Rien n'a été supprimé. Fermez l'ancien programme de mise à jour et ses bots, puis cliquez sur Télécharger et installer.</x:String>
+    <x:String x:Key="Toast_LegacyListFailed">La liste des bots de l'ancien programme de mise à jour n'a pas pu être lue. Vos bots n'ont pas été modifiés. Cliquez sur Créer une instance, puis sélectionnez le dossier de votre ancien bot avec Parcourir.</x:String>
     <x:String x:Key="Toast_ResumingBots">Démarrage des bots de la dernière session : {0}</x:String>
 
     <!-- Notices and errors -->
@@ -121,6 +123,7 @@
     <x:String x:Key="Error_NotEnoughSpace">Espace disque insuffisant : {0} requis, {1} disponibles. Libérez de l'espace ou choisissez un autre dossier.</x:String>
     <x:String x:Key="Error_Extract">Impossible d'extraire le fichier téléchargé : {0}</x:String>
     <x:String x:Key="Error_RollbackFailed">La version précédente, avec toutes vos données, se trouve dans {1}. Fermez les programmes qui utilisent ce dossier, puis cliquez sur Télécharger et installer. ({0})</x:String>
+    <x:String x:Key="Error_LegacyImport">Les données de l'ancien programme de mise à jour n'ont pas pu être importées et rien n'a été supprimé. Fermez l'ancien programme de mise à jour et son bot, puis réessayez. ({0})</x:String>
 
     <!-- Patreon and NadeKloud -->
     <x:String x:Key="MainWindow_PatreonTip">Soutenir Nadeko sur Patreon</x:String>

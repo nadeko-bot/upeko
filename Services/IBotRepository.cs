@@ -8,6 +8,16 @@ namespace upeko.Services
         bool RecoveredFromBackup { get; }
 
         /// <summary>
+        /// True when the bot list of the old updater could not be read, so its bots are missing.
+        /// </summary>
+        bool LegacyListFailed { get; }
+
+        /// <summary>
+        /// Names of the bots whose data is still in the folder of the old updater.
+        /// </summary>
+        IReadOnlyList<string> FailedImports { get; }
+
+        /// <summary>
         /// Gets the current configuration
         /// </summary>
         /// <returns>The current configuration</returns>
