@@ -39,13 +39,7 @@ namespace upeko.Services
                 throw new InstallException("Error_Extract", null, Path.GetFileName(releaseDir));
 
             var parentDir = Path.GetDirectoryName(botPath)!;
-            var safeName = string.Join("_", botName.Split(Path.GetInvalidFileNameChars()));
-            // GetFullPath: Windows drops a dot or a space at the end of a folder name.
-            var backupPath = Path.GetFullPath(Path.Combine(parentDir, $".old-{safeName}"));
-
-            // The user can select the backup itself as the bot folder, to go back to the previous version.
-            if (backupPath.Equals(botPath, StringComparison.OrdinalIgnoreCase))
-                backupPath = Path.Combine(parentDir, $".old-{Path.GetFileName(botPath)}");
+            var backupPath = GetBackupPath(botPath, botName);
 
             // Holds the live install during the swap. Bot names are not unique, so it has the name of the folder.
             var swapPath = Path.Combine(parentDir, $".updating-{Path.GetFileName(botPath)}");
@@ -92,6 +86,20 @@ namespace upeko.Services
                 // The update itself is complete. The next one deals with the folder.
                 Log.Warning(ex, "Could not finish the backup {BackupPath}", backupPath);
             }
+        }
+
+        /// <returns>The folder that gets the old install, and that an update deletes first.</returns>
+        public static string GetBackupPath(string botPath, string botName)
+        {
+            var parentDir = Path.GetDirectoryName(botPath)!;
+            var safeName = string.Join("_", botName.Split(Path.GetInvalidFileNameChars()));
+            // GetFullPath: Windows drops a dot or a space at the end of a folder name.
+            var backupPath = Path.GetFullPath(Path.Combine(parentDir, $".old-{safeName}"));
+
+            // The user can select the backup itself as the bot folder, to go back to the previous version.
+            return backupPath.Equals(botPath, StringComparison.OrdinalIgnoreCase)
+                ? Path.Combine(parentDir, $".old-{Path.GetFileName(botPath)}")
+                : backupPath;
         }
 
         /// <summary>

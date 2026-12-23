@@ -222,18 +222,21 @@ public partial class BotViewModel : ViewModelBase, IDisposable
         Parent?.RemoveNavigation();
     }
 
+    /// <summary>
+    /// True from the choice of the bots to resume until the first try to start this one.
+    /// </summary>
+    public bool IsResumePending { get; set; }
+
     [RelayCommand]
     private void StartBot()
     {
         if (!IsReady)
             return;
 
-        // Another bot in the list can have the same folder.
-        if (UpdateChecker.Instance.IsInstallingTo(BotPath))
-        {
-            Parent.ShowToast(Loc["Toast_InstallRunning"]);
+        if (IsBlockedByInstall())
             return;
-        }
+
+        IsResumePending = false;
 
         if (!File.Exists(ExecutablePath))
         {
@@ -304,6 +307,19 @@ public partial class BotViewModel : ViewModelBase, IDisposable
 
         _logTimer.Start();
         _ = WatchProcessAsync(process);
+    }
+
+    /// <summary>
+    /// True, with a message to the user, while an install replaces the folder of this bot.
+    /// IsInstalling is not enough: another bot in the list can have the same folder.
+    /// </summary>
+    private bool IsBlockedByInstall()
+    {
+        if (!UpdateChecker.Instance.IsInstallingTo(BotPath))
+            return false;
+
+        Parent.ShowToast(Loc["Toast_InstallRunning"]);
+        return true;
     }
 
     private async Task WatchProcessAsync(Process process)
@@ -457,7 +473,7 @@ public partial class BotViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private void OpenFolder()
     {
-        if (string.IsNullOrWhiteSpace(BotPath))
+        if (string.IsNullOrWhiteSpace(BotPath) || IsBlockedByInstall())
             return;
 
         var dataFolder = Path.Combine(BotPath, "data");
@@ -467,7 +483,7 @@ public partial class BotViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private void OpenCreds()
     {
-        if (string.IsNullOrWhiteSpace(BotPath))
+        if (string.IsNullOrWhiteSpace(BotPath) || IsBlockedByInstall())
             return;
 
         var credsFile = Path.Combine(BotPath, "data", "creds.yml");
@@ -549,7 +565,7 @@ public partial class BotViewModel : ViewModelBase, IDisposable
     private void SaveToken()
     {
         var token = TokenInput.Trim();
-        if (IsInstalling || token.Length == 0 || token == _savedToken)
+        if (token.Length == 0 || token == _savedToken || IsBlockedByInstall())
             return;
 
         if (!CredsFile.LooksLikeToken(token))
@@ -879,7 +895,11 @@ public partial class BotViewModel : ViewModelBase, IDisposable
             installStarted = true;
             IsInstalling = true;
             if (_process is null)
+            {
+                // The resume of the last session cannot start this bot during the install, so the update does it.
+                stoppedForUpdate = IsResumePending;
                 return;
+            }
             stoppedForUpdate = true;
             await Dispatcher.UIThread.InvokeAsync(StopForUpdateAsync);
         }
@@ -922,7 +942,8 @@ public partial class BotViewModel : ViewModelBase, IDisposable
         UpdateCurrentActivity();
         _ = UpdateDiskSpaceInfoAsync();
 
-        if (stoppedForUpdate)
+        // The user can delete the bot from the list after the install.
+        if (stoppedForUpdate && !_disposed)
         {
             // The new version, or the old one when the swap failed.
             if (IsReady)

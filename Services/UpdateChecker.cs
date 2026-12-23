@@ -55,14 +55,15 @@ namespace upeko.Services
         /// </summary>
         public bool IsDownloading => _downloadCts is not null;
 
-        private string? _installPath;
+        private string[] _installPaths = [];
 
         /// <summary>
-        /// True while the files in this bot folder are replaced. No bot can start there, and no file can change.
+        /// True while an install replaces this bot folder, or deletes it because it is the backup of another bot.
+        /// No bot can start there, and no file can change.
         /// </summary>
         public bool IsInstallingTo(string botPath)
-            => _installPath is not null && !string.IsNullOrWhiteSpace(botPath)
-               && _installPath.Equals(NormalizePath(botPath), StringComparison.OrdinalIgnoreCase);
+            => _installPaths.Length > 0 && !string.IsNullOrWhiteSpace(botPath)
+               && _installPaths.Contains(NormalizePath(botPath), StringComparer.OrdinalIgnoreCase);
 
         private static string NormalizePath(string path)
             => Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
@@ -233,7 +234,7 @@ namespace upeko.Services
 
                 // Past this point the old install is touched, so the download can no longer be cancelled.
                 ct.ThrowIfCancellationRequested();
-                _installPath = botPath;
+                _installPaths = [botPath, BotInstaller.GetBackupPath(botPath, botName)];
                 if (beforeInstall is not null)
                     await beforeInstall();
                 onProgress(new DownloadProgressInfo(1, 0, 0, null, null, Loc["Progress_Installing"]));
@@ -255,7 +256,7 @@ namespace upeko.Services
             }
             finally
             {
-                _installPath = null;
+                _installPaths = [];
                 await Task.Run(() => CleanupTempDir(tempDir));
                 _downloadCts?.Dispose();
                 _downloadCts = null;

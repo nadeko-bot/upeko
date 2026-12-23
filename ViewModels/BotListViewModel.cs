@@ -78,6 +78,9 @@ public partial class BotListViewModel : ViewModelBase
         ShowToast(string.Format(Loc["Toast_ResumingBots"], botsToResume.Count));
 
         foreach (var bot in botsToResume)
+            bot.IsResumePending = true;
+
+        foreach (var bot in botsToResume)
         {
             bot.StartBotCommand.Execute(null);
 

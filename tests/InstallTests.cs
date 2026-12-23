@@ -97,5 +97,6 @@ public sealed class InstallTests : IDisposable
         _folder.Install("v3");
 
         Assert.Equal("v1", Read(KeptBackup, "NadekoBot"));
+        Assert.Equal(Backup, BotInstaller.GetBackupPath(Bot, "mybot"));
     }
 }
