@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -25,29 +26,35 @@ namespace upeko.ViewModels
         public string DisplayName { get; }
 
         [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(IsChecking), nameof(IsNotInstalled), nameof(IsInstalled),
-            nameof(StatusString), nameof(Tooltip))]
-        private DepState _state;
+        [NotifyPropertyChangedFor(nameof(IsNotInstalled), nameof(IsUpdateAvailable), nameof(StatusString),
+            nameof(Tooltip))]
+        private DepStatus _status = DepStatus.Checking;
 
-        public bool IsChecking => State == DepState.Checking;
-        public bool IsNotInstalled => State == DepState.NotInstalled;
-        public bool IsInstalled => State == DepState.Installed;
+        public bool IsNotInstalled => Status.State == DepState.NotInstalled;
+        public bool IsUpdateAvailable => Status.State == DepState.UpdateAvailable;
+
+        /// <summary>
+        /// The program and its version, for example "deno 2.9.10".
+        /// </summary>
+        public string Label => $"{Status.Program ?? DisplayName} {Status.Version}".TrimEnd();
 
         /// <summary>
         /// Why the last install failed, when there is something more useful to say than "it failed".
         /// </summary>
         public string? LastError { get; protected set; }
 
-        public string StatusString => State switch
+        public string StatusString => Status.State switch
         {
             DepState.Installed => "installed",
+            DepState.UpdateAvailable => "update",
             DepState.NotInstalled => "missing",
             _ => "checking"
         };
 
-        public string Tooltip => State switch
+        public string Tooltip => Status.State switch
         {
-            DepState.Installed => string.Format(Loc["Dep_TipInstalled"], DisplayName),
+            DepState.Installed => string.Format(Loc["Dep_TipInstalled"], Label),
+            DepState.UpdateAvailable => string.Format(Loc["Dep_TipUpdate"], Label, Status.NewVersion),
             DepState.NotInstalled => string.Format(Loc["Dep_TipMissing"], DisplayName),
             _ => string.Format(Loc["Dep_TipChecking"], DisplayName),
         };
@@ -55,62 +62,77 @@ namespace upeko.ViewModels
         protected DepViewModel(string displayName)
         {
             DisplayName = displayName;
-            State = DepState.Checking;
             LocalizationService.Instance.LanguageChanged += () => OnPropertyChanged(nameof(Tooltip));
         }
 
+        /// <summary>
+        /// Installs a tool that is missing, or updates an old one. After a failure, the old one stays in use.
+        /// </summary>
         public async Task<bool> InstallAsync()
         {
-            if (State != DepState.NotInstalled)
+            if (!IsNotInstalled && !IsUpdateAvailable)
                 return false;
+
+            var before = Status;
 
             Log.Information("Installing dependency: {Name}", DisplayName);
             LastError = null;
-            State = DepState.Checking;
+            Status = DepStatus.Checking;
 
-            bool success;
+            var after = before;
+            var success = false;
             try
             {
-                success = await InternalInstallAsync();
+                if (await InternalInstallAsync())
+                {
+                    // Another copy of the tool can still be the one in use.
+                    after = await InternalCheckAsync();
+                    success = after.State == DepState.Installed
+                              && !ToolVersion.IsOlder(after.Version, before.NewVersion, ignorePatch: true);
+                }
             }
             catch (Exception ex)
             {
                 Log.Error(ex, "Failed to install {Name}", DisplayName);
-                success = false;
             }
 
-            State = success ? DepState.Installed : DepState.NotInstalled;
-            Log.Information("Dependency {Name} install result: {Status}", DisplayName, StatusString);
+            Status = success ? after : before;
+            Log.Information("Dependency {Name} install result: {Status}, {Version}", DisplayName, StatusString,
+                after.Version);
             return success;
         }
 
         public async Task CheckAsync()
         {
-            State = DepState.Checking;
-            DepState newState;
+            Status = DepStatus.Checking;
+            DepStatus newStatus;
             try
             {
-                newState = await InternalCheckAsync();
+                newStatus = await InternalCheckAsync();
             }
             catch (Exception ex)
             {
                 Log.Warning(ex, "Failed to check {Name}", DisplayName);
-                newState = DepState.NotInstalled;
+                newStatus = DepStatus.NotInstalled;
             }
 
-            State = newState;
-            Log.Information("Dependency {Name}: {Status}", DisplayName, StatusString);
+            Status = newStatus;
+            Log.Information("Dependency {Name}: {Status}, {Version}", DisplayName, StatusString, Status.Version);
         }
 
-        protected abstract Task<DepState> InternalCheckAsync();
+        protected abstract Task<DepStatus> InternalCheckAsync();
         protected abstract Task<bool> InternalInstallAsync();
 
         /// <summary>
-        /// True if the program starts. A program that is still running after the timeout counts as found.
+        /// What the program prints, or null if it is missing or does not start. A program that is still running after the timeout
+        /// counts as found, with an empty output.
         /// </summary>
-        protected static async Task<bool> CanRunAsync(string fileName, TimeSpan timeout, params string[] args)
+        protected static async Task<string?> RunAsync(string name, TimeSpan timeout, params string[] args)
         {
-            var psi = PlatformSpecific.ToolStartInfo(fileName, args);
+            if (PlatformSpecific.FindTool(name) is not { } path)
+                return null;
+
+            var psi = PlatformSpecific.ToolStartInfo(path, args);
             psi.RedirectStandardOutput = true;
             psi.RedirectStandardError = true;
 
@@ -121,16 +143,17 @@ namespace upeko.ViewModels
             }
             catch (Win32Exception)
             {
-                return false;
+                return null;
             }
 
             if (process is null)
-                return false;
+                return null;
 
             using (process)
             {
-                // Drain the output so a chatty tool cannot block on a full pipe.
-                process.OutputDataReceived += (_, _) => { };
+                var output = new StringBuilder();
+                process.OutputDataReceived += (_, e) => output.AppendLine(e.Data);
+                // Drain the errors too, so a chatty tool cannot block on a full pipe.
                 process.ErrorDataReceived += (_, _) => { };
                 process.BeginOutputReadLine();
                 process.BeginErrorReadLine();
@@ -143,10 +166,43 @@ namespace upeko.ViewModels
                 catch (OperationCanceledException)
                 {
                     try { process.Kill(entireProcessTree: true); } catch { }
+                    return string.Empty;
                 }
-            }
 
-            return true;
+                return output.ToString();
+            }
+        }
+
+        /// <summary>
+        /// True if a program that was just downloaded works on this system.
+        /// </summary>
+        protected static bool Works(string path, string versionArg)
+        {
+            using var process = Process.Start(PlatformSpecific.ToolStartInfo(path, versionArg))!;
+            if (process.WaitForExit(TimeSpan.FromSeconds(30)))
+                return process.ExitCode == 0;
+
+            process.Kill();
+            return false;
+        }
+
+        /// <summary>
+        /// Deletes a temporary file or folder. A virus scanner can lock a new file for a moment on Windows, and
+        /// that must not turn a good install into a failed one.
+        /// </summary>
+        protected static void DeleteTemp(string path)
+        {
+            try
+            {
+                if (Directory.Exists(path))
+                    Directory.Delete(path, true);
+                else
+                    File.Delete(path);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Log.Warning(ex, "Failed to delete {Path}", path);
+            }
         }
 
         protected static async Task DownloadToFileAsync(string url, string path)
@@ -162,5 +218,25 @@ public enum DepState
 {
     Checking,
     NotInstalled,
+    UpdateAvailable,
     Installed,
+}
+
+/// <param name="Program">The program that was found, for example "deno".</param>
+/// <param name="Version">Null when the program prints no version that upeko can read.</param>
+/// <param name="NewVersion">The version that upeko offers, if any.</param>
+public sealed record DepStatus(DepState State, string? Program = null, string? Version = null, string? NewVersion = null)
+{
+    public static readonly DepStatus Checking = new(DepState.Checking);
+    public static readonly DepStatus NotInstalled = new(DepState.NotInstalled);
+
+    /// <param name="newest">The newest version, or null when upeko must not offer it or does not know it.</param>
+    /// <param name="ignorePatch">Offer no update when only the third number is higher.</param>
+    public static DepStatus Found(string program, string output, string? newest = null, bool ignorePatch = false)
+    {
+        var version = ToolVersion.Read(output);
+        return ToolVersion.IsOlder(version, newest, ignorePatch)
+            ? new DepStatus(DepState.UpdateAvailable, program, version, newest)
+            : new DepStatus(DepState.Installed, program, version);
+    }
 }

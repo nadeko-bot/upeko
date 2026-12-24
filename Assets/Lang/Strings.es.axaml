@@ -101,10 +101,13 @@
     <x:String x:Key="Progress_Installing">Instalando...</x:String>
     <x:String x:Key="BotView_DiskSpace">~{0} necesarios · {1} libres</x:String>
     <x:String x:Key="Dep_TipInstalled">{0} está instalado</x:String>
+    <x:String x:Key="Dep_TipUpdate">{0} está instalado. Haz clic para actualizar a {1}.</x:String>
     <x:String x:Key="Dep_TipMissing">Falta {0}. Haz clic para instalarlo (necesario para la música).</x:String>
     <x:String x:Key="Dep_TipChecking">Comprobando {0}...</x:String>
     <x:String x:Key="Toast_InstallingDep">Instalando {0}...</x:String>
+    <x:String x:Key="Toast_UpdatingDep">Actualizando {0} a {1}...</x:String>
     <x:String x:Key="Toast_DepInstalled">{0} instalado</x:String>
+    <x:String x:Key="Toast_DepUpdatedRestart">{0} instalado. Los bots en ejecución lo usarán después de reiniciarse.</x:String>
     <x:String x:Key="Toast_DepInstallFailed">No se pudo instalar {0}. Consulta el registro para más detalles.</x:String>
     <x:String x:Key="Toast_FfmpegMacBrew">Instala ffmpeg con Homebrew: brew install ffmpeg</x:String>
     <x:String x:Key="Toast_StartFailed">No se pudo iniciar {0}: {1}</x:String>

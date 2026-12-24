@@ -47,7 +47,8 @@ public class DepStatusToDotColorConverter : IValueConverter
         => new SolidColorBrush(value switch
         {
             "installed" => Palette.Running,
-            "missing" => Palette.Warning,
+            "update" => Palette.Warning,
+            "missing" => Palette.Error,
             "checking" => Palette.Ready,
             _ => Palette.Neutral
         });

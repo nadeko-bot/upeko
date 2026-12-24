@@ -17,10 +17,14 @@ namespace upeko.ViewModels
         }
 
         // "-U" also keeps an existing yt-dlp up to date, which matters because sites change often.
-        protected override async Task<DepState> InternalCheckAsync()
-            => await CanRunAsync("yt-dlp", TimeSpan.FromSeconds(60), "-U")
-                ? DepState.Installed
-                : DepState.NotInstalled;
+        protected override async Task<DepStatus> InternalCheckAsync()
+        {
+            if (await RunAsync("yt-dlp", TimeSpan.FromSeconds(60), "-U") is null)
+                return DepStatus.NotInstalled;
+
+            var version = await RunAsync("yt-dlp", TimeSpan.FromSeconds(10), "--version");
+            return DepStatus.Found("yt-dlp", version ?? string.Empty);
+        }
 
         protected override async Task<bool> InternalInstallAsync()
         {

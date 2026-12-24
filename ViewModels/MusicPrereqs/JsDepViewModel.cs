@@ -1,8 +1,12 @@
 using System;
 using System.IO;
 using System.IO.Compression;
+using System.Net.Http;
 using System.Runtime.InteropServices;
+using System.Threading;
 using System.Threading.Tasks;
+using Serilog;
+using upeko.Services;
 
 namespace upeko.ViewModels
 {
@@ -16,15 +20,35 @@ namespace upeko.ViewModels
         {
         }
 
-        protected override async Task<DepState> InternalCheckAsync()
+        protected override async Task<DepStatus> InternalCheckAsync()
         {
             foreach (var runtime in new[] { "deno", "bun", "node" })
             {
-                if (await CanRunAsync(runtime, TimeSpan.FromSeconds(10), "--version"))
-                    return DepState.Installed;
+                if (await RunAsync(runtime, TimeSpan.FromSeconds(10), "--version") is not { } output)
+                    continue;
+
+                var newest = runtime == "deno" && PlatformSpecific.IsInstalledByUpeko("deno")
+                    ? await GetNewestDenoAsync()
+                    : null;
+                // Deno has a release almost each week. Most of them change only the third number.
+                return DepStatus.Found(runtime, output, newest, ignorePatch: true);
             }
 
-            return DepState.NotInstalled;
+            return DepStatus.NotInstalled;
+        }
+
+        private static async Task<string?> GetNewestDenoAsync()
+        {
+            try
+            {
+                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+                return ToolVersion.Read(await Http.GetStringAsync("https://dl.deno.land/release-latest.txt", cts.Token));
+            }
+            catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException)
+            {
+                Log.Warning(ex, "Failed to check for a new deno version");
+                return null;
+            }
         }
 
         protected override async Task<bool> InternalInstallAsync()
@@ -51,24 +75,35 @@ namespace upeko.ViewModels
             var targetDir = isWindows
                 ? Path.Combine(PlatformSpecific.WindowsToolsDirectory, "deno")
                 : PlatformSpecific.UnixToolsDirectory;
-            Directory.CreateDirectory(targetDir);
 
+            var fileName = isWindows ? "deno.exe" : "deno";
+            var tempDir = Path.Combine(targetDir, $".upeko-deno-{Guid.NewGuid()}");
             var zipPath = Path.Combine(Path.GetTempPath(), $"upeko-deno-{Guid.NewGuid()}.zip");
             try
             {
                 await DownloadToFileAsync(zipUrl, zipPath);
-                ZipFile.ExtractToDirectory(zipPath, targetDir, overwriteFiles: true);
+
+                var works = await Task.Run(() =>
+                {
+                    ZipFile.ExtractToDirectory(zipPath, tempDir);
+                    var newFile = Path.Combine(tempDir, fileName);
+                    PlatformSpecific.MakeExecutable(newFile);
+                    if (!Works(newFile, "--version"))
+                        return false;
+
+                    PlatformSpecific.ReplaceProgram(newFile, Path.Combine(targetDir, fileName));
+                    return true;
+                });
+                if (!works)
+                    return false;
             }
             finally
             {
-                File.Delete(zipPath);
+                DeleteTemp(zipPath);
+                DeleteTemp(tempDir);
             }
 
-            if (isWindows)
-                PlatformSpecific.AddToUserPath(targetDir);
-            else
-                PlatformSpecific.MakeExecutable(Path.Combine(targetDir, "deno"));
-
+            PlatformSpecific.AddToUserPath(targetDir);
             return true;
         }
     }

@@ -20,7 +20,7 @@ Get the latest build for your system from the [releases page](https://github.com
 - **Updates**: Upeko checks for a new NadekoBot version at startup and every 6 hours, and sends a notification. Update with one click, also while the bot runs: the bot stays online during the download and starts again on the new version. Your `data` folder (creds, database, configs) is kept.
 - **What's new**: a strip above the bot list shows the first changes of a new NadekoBot version. Its **What's new** button opens the full changelog since your version.
 - **Log**: the bot page shows the last 500 lines of the bot's output, with a Copy button. When a bot stops by itself, Upeko shows its last error.
-- **Music tools**: install ffmpeg, yt-dlp and a JavaScript runtime (deno) from the top bar.
+- **Music tools**: install and update ffmpeg, yt-dlp and a JavaScript runtime (deno) from the top bar.
 - **Runs in the background**: closing the window keeps Upeko in the system tray, and bots that were running start again the next time Upeko opens. If you start Upeko again, the window of the running Upeko opens.
 - **Light and dark theme**, and 7 languages: English, Français, Deutsch, Español, Polski, Русский, 中文.
 
@@ -39,9 +39,11 @@ Get the latest build for your system from the [releases page](https://github.com
 
 ### Music
 
-The dots at the top right show whether **ffmpeg**, **yt-dlp** and a **js** runtime (deno, bun or node) are installed: green means installed, orange means missing. Click a missing one to install it.
+The dots at the top right show whether **ffmpeg**, **yt-dlp** and a **js** runtime (deno, bun or node) are installed. Green means installed, orange means that an update is available, and red means missing. Point at a dot to see the version. Click an orange or red one to update or install it.
 
-- On Windows they go to `%LOCALAPPDATA%\upeko\tools`, and Upeko adds them to your user `PATH`. Upeko 1.4.0 and older used `C:\ffmpeg`, `C:\yt-dlp` and `C:\deno`. Tools that are there keep working.
+Upeko checks the versions when it starts. It offers updates only for ffmpeg and deno in the folders where it installs them (see below), not for copies from a package manager or in other folders. yt-dlp updates itself each time Upeko starts.
+
+- On Windows they go to `%LOCALAPPDATA%\upeko\tools`, and Upeko puts them first in your user `PATH`. Upeko 1.4.0 and older used `C:\ffmpeg`, `C:\yt-dlp` and `C:\deno`. Tools that are there keep working. An update goes to the new folder, and Upeko does not delete the old one.
 - On Linux they go to `~/.local/bin`. The ffmpeg that Upeko installs needs glibc 2.28 or later. On an older system, install ffmpeg with your package manager.
 - On macOS, Upeko installs yt-dlp and deno. Install ffmpeg yourself with `brew install ffmpeg`.
 

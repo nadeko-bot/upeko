@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -83,13 +82,14 @@ public static class PlatformSpecific
     }
 
     /// <summary>
-    /// Creates a ProcessStartInfo for a tool that may live in one of upeko's tool directories.
+    /// Creates a ProcessStartInfo for a tool. It needs the full path: with a name only, Windows also starts
+    /// a program that is next to upeko.exe, for example in the Downloads folder.
     /// </summary>
-    public static ProcessStartInfo ToolStartInfo(string fileName, params string[] args)
+    public static ProcessStartInfo ToolStartInfo(string path, params string[] args)
     {
         var psi = new ProcessStartInfo
         {
-            FileName = ResolveTool(fileName),
+            FileName = path,
             UseShellExecute = false,
             CreateNoWindow = true,
         };
@@ -99,45 +99,111 @@ public static class PlatformSpecific
         return psi;
     }
 
-    private static string ResolveTool(string fileName)
+    /// <summary>
+    /// The full path of the copy of a tool that upeko and its bots use, or null when there is none.
+    /// </summary>
+    public static string? FindTool(string name)
     {
-        if (IsWindows || fileName.Contains(Path.DirectorySeparatorChar))
-            return fileName;
-
-        foreach (var dir in GetToolSearchPath().Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
-        {
-            var candidate = Path.Combine(dir, fileName);
-            if (File.Exists(candidate))
-                return candidate;
-        }
-
-        return fileName;
+        var fileName = IsWindows ? name + ".exe" : name;
+        return GetToolSearchPath()
+            .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
+            .Select(dir => Path.Combine(dir.Trim('"'), fileName))
+            .FirstOrDefault(File.Exists);
     }
 
     /// <summary>
-    /// Adds a folder to the user's PATH (Windows only) and to this process's PATH,
-    /// so bots started from this session find the tool without restarting upeko.
+    /// True if the copy of the tool in use is in a folder where this or an older upeko installs tools.
+    /// Upeko offers no update for the others: the user or a package manager takes care of them.
+    /// </summary>
+    public static bool IsInstalledByUpeko(string name)
+    {
+        if (FindTool(name) is not { } path)
+            return false;
+
+        var folder = Path.GetDirectoryName(Path.GetFullPath(path))!;
+        if (!IsWindows)
+        {
+            // A link belongs to another installer.
+            var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            return new FileInfo(path).LinkTarget is null
+                   && (folder == UnixToolsDirectory || folder == Path.Combine(home, ".local", "sbin"));
+        }
+
+        // A new process gets the system PATH before the user PATH, so a new version could not replace a copy there.
+        var systemPath = Environment.GetEnvironmentVariable("PATH", EnvironmentVariableTarget.Machine) ?? string.Empty;
+        if (systemPath.Split(';', StringSplitOptions.RemoveEmptyEntries).Any(f => IsSameFolder(f, folder)))
+            return false;
+
+        // Upeko 1.4.0 and older used only these two folders. Others in C:\ffmpeg belong to the user.
+        var root = Path.GetPathRoot(Environment.SystemDirectory)!;
+        return folder.StartsWith(WindowsToolsDirectory + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
+               || IsSameFolder(folder, Path.Combine(root, "ffmpeg", "ffmpeg-6.1.1-essentials_build", "bin"))
+               || IsSameFolder(folder, Path.Combine(root, "deno"));
+    }
+
+    /// <summary>
+    /// Replaces a program, also while a bot runs it.
+    /// </summary>
+    public static void ReplaceProgram(string newFile, string target)
+    {
+        if (!IsWindows || !File.Exists(target))
+        {
+            File.Move(newFile, target, overwrite: true);
+            return;
+        }
+
+        // Windows can rename a program that runs, but not overwrite it.
+        var old = $"{target}.{Guid.NewGuid()}.old";
+        File.Move(target, old);
+        try
+        {
+            File.Move(newFile, target);
+        }
+        catch
+        {
+            File.Move(old, target);
+            throw;
+        }
+
+        foreach (var file in Directory.GetFiles(Path.GetDirectoryName(target)!, Path.GetFileName(target) + ".*.old"))
+        {
+            // A program that still runs stays until the next update.
+            try { File.Delete(file); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        }
+    }
+
+    /// <summary>
+    /// Puts a folder first in the user's PATH (Windows only) and in this process's PATH, so bots started from
+    /// this session find the tool without restarting upeko. First, because an older copy of the tool can be there.
     /// </summary>
     public static void AddToUserPath(string folder)
     {
         if (!IsWindows)
             return;
 
-        static IEnumerable<string> Split(string? path)
-            => (path ?? string.Empty).Split(';', StringSplitOptions.RemoveEmptyEntries);
-
-        static bool Contains(string? path, string folder)
-            => Split(path).Any(p => string.Equals(p.TrimEnd('\\'), folder.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase));
-
-        var userPath = Environment.GetEnvironmentVariable("PATH", EnvironmentVariableTarget.User);
-        if (!Contains(userPath, folder))
-            Environment.SetEnvironmentVariable("PATH", string.Join(';', Split(userPath).Append(folder)),
-                EnvironmentVariableTarget.User);
-
-        var processPath = Environment.GetEnvironmentVariable("PATH");
-        if (!Contains(processPath, folder))
-            Environment.SetEnvironmentVariable("PATH", string.Join(';', Split(processPath).Append(folder)));
+        foreach (var target in new[] { EnvironmentVariableTarget.User, EnvironmentVariableTarget.Process })
+        {
+            var path = Environment.GetEnvironmentVariable("PATH", target);
+            var newPath = PutFirst(path, folder);
+            if (newPath != path)
+                Environment.SetEnvironmentVariable("PATH", newPath, target);
+        }
     }
+
+    /// <summary>
+    /// A Windows PATH with the folder at the start, and all other folders in the same order.
+    /// </summary>
+    public static string PutFirst(string? path, string folder)
+    {
+        var folders = (path ?? string.Empty).Split(';', StringSplitOptions.RemoveEmptyEntries);
+        return folders.Length > 0 && IsSameFolder(folders[0], folder)
+            ? path!
+            : string.Join(';', folders.Where(f => !IsSameFolder(f, folder)).Prepend(folder));
+    }
+
+    private static bool IsSameFolder(string a, string b)
+        => string.Equals(a.Trim('"').TrimEnd('\\'), b.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
 
     public static void MakeExecutable(string path)
     {

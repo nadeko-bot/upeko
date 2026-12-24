@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
 using System.Net;
@@ -16,22 +15,31 @@ namespace upeko.ViewModels
     /// </summary>
     public class FfmpegDepViewModel : DepViewModel
     {
-        private const string WindowsVersion = "ffmpeg-9.1-essentials_build";
+        // Each version has its own folder on Windows. When you raise it, the old folder stays, because a bot that
+        // runs since before the update still uses it.
+        private const string Version = "9.1";
+        private const string WindowsBuild = "ffmpeg-" + Version + "-essentials_build";
         private const string WindowsUrl =
-            "https://github.com/GyanD/codexffmpeg/releases/download/9.1/" + WindowsVersion + ".zip";
+            "https://github.com/GyanD/codexffmpeg/releases/download/" + Version + "/" + WindowsBuild + ".zip";
 
         private const string LinuxUrl = "https://github.com/BtbN/FFmpeg-Builds/releases/download";
         // The project keeps the last build of each month for two years, and other builds for two weeks.
-        private const string LinuxBuild = "autobuild-2026-11-30-12-45/ffmpeg-n9.1-7-gb19b76de55";
+        private const string LinuxBuild = "autobuild-2026-11-30-12-45/ffmpeg-n" + Version + "-7-gb19b76de55";
 
         public FfmpegDepViewModel() : base("ffmpeg")
         {
         }
 
-        protected override async Task<DepState> InternalCheckAsync()
-            => await CanRunAsync("ffmpeg", TimeSpan.FromSeconds(10), "-version")
-                ? DepState.Installed
-                : DepState.NotInstalled;
+        protected override async Task<DepStatus> InternalCheckAsync()
+        {
+            if (await RunAsync("ffmpeg", TimeSpan.FromSeconds(10), "-version") is not { } output)
+                return DepStatus.NotInstalled;
+
+            // Upeko does not install ffmpeg on macOS, so a copy in ~/.local/bin is the user's there.
+            var canUpdate = !RuntimeInformation.IsOSPlatform(OSPlatform.OSX)
+                            && PlatformSpecific.IsInstalledByUpeko("ffmpeg");
+            return DepStatus.Found("ffmpeg", output, canUpdate ? Version : null);
+        }
 
         protected override async Task<bool> InternalInstallAsync()
         {
@@ -51,23 +59,31 @@ namespace upeko.ViewModels
         private static async Task<bool> InstallWindowsAsync()
         {
             var ffmpegPath = Path.Combine(PlatformSpecific.WindowsToolsDirectory, "ffmpeg");
+            var buildPath = Path.Combine(ffmpegPath, WindowsBuild);
+            var binPath = Path.Combine(buildPath, "bin");
             var zipPath = Path.Combine(Path.GetTempPath(), $"upeko-ffmpeg-{Guid.NewGuid()}.zip");
             try
             {
                 await DownloadToFileAsync(WindowsUrl, zipPath);
 
-                if (Directory.Exists(ffmpegPath))
-                    Directory.Delete(ffmpegPath, true);
-                Directory.CreateDirectory(ffmpegPath);
+                var works = await Task.Run(() =>
+                {
+                    if (Directory.Exists(buildPath))
+                        Directory.Delete(buildPath, true);
+                    Directory.CreateDirectory(ffmpegPath);
 
-                ZipFile.ExtractToDirectory(zipPath, ffmpegPath);
+                    ZipFile.ExtractToDirectory(zipPath, ffmpegPath);
+                    return Works(Path.Combine(binPath, "ffmpeg.exe"), "-version");
+                });
+                if (!works)
+                    return false;
             }
             finally
             {
-                File.Delete(zipPath);
+                DeleteTemp(zipPath);
             }
 
-            PlatformSpecific.AddToUserPath(Path.Combine(ffmpegPath, WindowsVersion, "bin"));
+            PlatformSpecific.AddToUserPath(binPath);
             return true;
         }
 
@@ -93,23 +109,13 @@ namespace upeko.ViewModels
         {
             try
             {
-                return await Http.GetStreamAsync($"{LinuxUrl}/{LinuxBuild}-{arch}-gpl-9.1.tar.xz");
+                return await Http.GetStreamAsync($"{LinuxUrl}/{LinuxBuild}-{arch}-gpl-{Version}.tar.xz");
             }
             catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
             {
                 // This address always has the newest build, but no files while the project replaces them each day.
                 return await Http.GetStreamAsync($"{LinuxUrl}/latest/ffmpeg-master-latest-{arch}-gpl.tar.xz");
             }
-        }
-
-        private static bool Runs(string path)
-        {
-            using var process = Process.Start(PlatformSpecific.ToolStartInfo(path, "-version"))!;
-            if (process.WaitForExit(TimeSpan.FromSeconds(30)))
-                return process.ExitCode == 0;
-
-            process.Kill();
-            return false;
         }
 
         /// <summary>
@@ -142,7 +148,7 @@ namespace upeko.ViewModels
                 }
 
                 // The builds need glibc 2.28, which is newer than the version that upeko needs.
-                if (found < 2 || !Runs(Path.Combine(tempDir, "ffmpeg")))
+                if (found < 2 || !Works(Path.Combine(tempDir, "ffmpeg"), "-version"))
                     return false;
 
                 foreach (var file in Directory.GetFiles(tempDir))
@@ -152,7 +158,7 @@ namespace upeko.ViewModels
             }
             finally
             {
-                Directory.Delete(tempDir, true);
+                DeleteTemp(tempDir);
             }
         }
     }

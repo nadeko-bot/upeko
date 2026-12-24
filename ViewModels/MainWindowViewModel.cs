@@ -397,15 +397,23 @@ public partial class MainWindowViewModel : ViewModelBase
             _ => null
         };
 
-        if (vm is null || !vm.IsNotInstalled)
+        if (vm is null || (!vm.IsNotInstalled && !vm.IsUpdateAvailable))
             return;
 
-        ShowToast(string.Format(Loc["Toast_InstallingDep"], vm.DisplayName));
-        var success = await vm.InstallAsync();
-        if (success)
-            ShowToast(string.Format(Loc["Toast_DepInstalled"], vm.DisplayName), ToastKind.Success);
+        var isUpdate = vm.IsUpdateAvailable;
+        ShowToast(isUpdate
+            ? string.Format(Loc["Toast_UpdatingDep"], vm.Status.Program, vm.Status.NewVersion)
+            : string.Format(Loc["Toast_InstallingDep"], vm.DisplayName));
+
+        if (await vm.InstallAsync())
+        {
+            // On Windows, the new version is in another folder, and a running bot keeps its old PATH.
+            var needsRestart = isUpdate && OperatingSystem.IsWindows() && _botListViewModel.Bots.Any(b => b.IsRunning);
+            ShowToast(string.Format(Loc[needsRestart ? "Toast_DepUpdatedRestart" : "Toast_DepInstalled"], vm.Label),
+                ToastKind.Success);
+        }
         else
-            ShowToast(vm.LastError ?? string.Format(Loc["Toast_DepInstallFailed"], vm.DisplayName), ToastKind.Error);
+            ShowToast(vm.LastError ?? string.Format(Loc["Toast_DepInstallFailed"], vm.Status.Program ?? vm.DisplayName), ToastKind.Error);
     }
 
     private async Task CheckForUpEkoUpdatesAsync()
