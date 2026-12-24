@@ -59,6 +59,13 @@ public static class PlatformSpecific
         => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local", "bin");
 
     /// <summary>
+    /// Where upeko installs ffmpeg, yt-dlp and deno on Windows, each in its own folder. Only upeko uses it,
+    /// so an install can replace what is there. A folder such as C:\ffmpeg can belong to the user.
+    /// </summary>
+    public static string WindowsToolsDirectory
+        => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "upeko", "tools");
+
+    /// <summary>
     /// The PATH upeko uses to look for tools and to start bots. On Linux and macOS it puts
     /// ~/.local/bin (and ~/.local/sbin, where older upeko versions installed tools) first,
     /// because desktop sessions often start apps without them on PATH.

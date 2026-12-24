@@ -26,13 +26,9 @@ namespace upeko.ViewModels
         {
             if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
             {
-                var ytdlPath = Path.Combine(Path.GetPathRoot(Environment.SystemDirectory)!, "yt-dlp");
-                if (Directory.Exists(ytdlPath))
-                    Directory.Delete(ytdlPath, true);
-                Directory.CreateDirectory(ytdlPath);
-
-                await DownloadToFileAsync(BaseUrl + "yt-dlp.exe", Path.Combine(ytdlPath, "yt-dlp.exe"));
-                PlatformSpecific.AddToUserPath(ytdlPath);
+                var windowsDir = Path.Combine(PlatformSpecific.WindowsToolsDirectory, "yt-dlp");
+                await DownloadProgramAsync(BaseUrl + "yt-dlp.exe", windowsDir, "yt-dlp.exe");
+                PlatformSpecific.AddToUserPath(windowsDir);
                 return true;
             }
 
@@ -43,15 +39,22 @@ namespace upeko.ViewModels
                     ? "yt-dlp_linux_aarch64"
                     : "yt-dlp_linux";
 
-            var targetDir = PlatformSpecific.UnixToolsDirectory;
-            Directory.CreateDirectory(targetDir);
-
-            var ytdlpPath = Path.Combine(targetDir, "yt-dlp");
-            var tempPath = ytdlpPath + ".download";
-            await DownloadToFileAsync(BaseUrl + asset, tempPath);
-            File.Move(tempPath, ytdlpPath, overwrite: true);
-            PlatformSpecific.MakeExecutable(ytdlpPath);
+            PlatformSpecific.MakeExecutable(
+                await DownloadProgramAsync(BaseUrl + asset, PlatformSpecific.UnixToolsDirectory, "yt-dlp"));
             return true;
+        }
+
+        /// <summary>
+        /// Replaces the program only after the download is complete.
+        /// </summary>
+        private static async Task<string> DownloadProgramAsync(string url, string folder, string fileName)
+        {
+            Directory.CreateDirectory(folder);
+            var path = Path.Combine(folder, fileName);
+            var tempPath = path + ".download";
+            await DownloadToFileAsync(url, tempPath);
+            File.Move(tempPath, path, overwrite: true);
+            return path;
         }
     }
 }

@@ -48,18 +48,9 @@ namespace upeko.ViewModels
 
             var zipUrl = $"https://github.com/denoland/deno/releases/latest/download/deno-{target}.zip";
 
-            string targetDir;
-            if (isWindows)
-            {
-                targetDir = Path.Combine(Path.GetPathRoot(Environment.SystemDirectory)!, "deno");
-                if (Directory.Exists(targetDir))
-                    Directory.Delete(targetDir, true);
-            }
-            else
-            {
-                targetDir = PlatformSpecific.UnixToolsDirectory;
-            }
-
+            var targetDir = isWindows
+                ? Path.Combine(PlatformSpecific.WindowsToolsDirectory, "deno")
+                : PlatformSpecific.UnixToolsDirectory;
             Directory.CreateDirectory(targetDir);
 
             var zipPath = Path.Combine(Path.GetTempPath(), $"upeko-deno-{Guid.NewGuid()}.zip");

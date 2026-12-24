@@ -41,7 +41,7 @@ Get the latest build for your system from the [releases page](https://github.com
 
 The dots at the top right show whether **ffmpeg**, **yt-dlp** and a **js** runtime (deno, bun or node) are installed: green means installed, orange means missing. Click a missing one to install it.
 
-- On Windows they go to `C:\ffmpeg`, `C:\yt-dlp` and `C:\deno`, and Upeko adds them to your user `PATH`.
+- On Windows they go to `%LOCALAPPDATA%\upeko\tools`, and Upeko adds them to your user `PATH`. Upeko 1.4.0 and older used `C:\ffmpeg`, `C:\yt-dlp` and `C:\deno`. Tools that are there keep working.
 - On Linux they go to `~/.local/bin`. The ffmpeg that Upeko installs needs glibc 2.28 or later. On an older system, install ffmpeg with your package manager.
 - On macOS, Upeko installs yt-dlp and deno. Install ffmpeg yourself with `brew install ffmpeg`.
 

@@ -16,9 +16,9 @@ namespace upeko.ViewModels
     /// </summary>
     public class FfmpegDepViewModel : DepViewModel
     {
-        private const string WindowsVersion = "ffmpeg-6.1.1-essentials_build";
+        private const string WindowsVersion = "ffmpeg-9.1-essentials_build";
         private const string WindowsUrl =
-            "https://github.com/GyanD/codexffmpeg/releases/download/6.1.1/" + WindowsVersion + ".zip";
+            "https://github.com/GyanD/codexffmpeg/releases/download/9.1/" + WindowsVersion + ".zip";
 
         private const string LinuxUrl = "https://github.com/BtbN/FFmpeg-Builds/releases/download";
         // The project keeps the last build of each month for two years, and other builds for two weeks.
@@ -50,7 +50,7 @@ namespace upeko.ViewModels
 
         private static async Task<bool> InstallWindowsAsync()
         {
-            var ffmpegPath = Path.Combine(Path.GetPathRoot(Environment.SystemDirectory)!, "ffmpeg");
+            var ffmpegPath = Path.Combine(PlatformSpecific.WindowsToolsDirectory, "ffmpeg");
             var zipPath = Path.Combine(Path.GetTempPath(), $"upeko-ffmpeg-{Guid.NewGuid()}.zip");
             try
             {
