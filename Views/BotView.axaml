@@ -11,7 +11,6 @@
     <UserControl.Resources>
         <conv:StatusToDotColorConverter x:Key="StatusDotColor"/>
         <conv:StatusToPillBackgroundConverter x:Key="StatusPillBg"/>
-        <conv:StatusToPillForegroundConverter x:Key="StatusPillFg"/>
     </UserControl.Resources>
 
     <StackPanel Spacing="0">
@@ -142,7 +141,7 @@
                                  Fill="{Binding State, Converter={StaticResource StatusDotColor}}"/>
                         <TextBlock Text="{Binding StatusText}"
                                    FontSize="12" FontWeight="Medium"
-                                   Foreground="{Binding State, Converter={StaticResource StatusPillFg}}"/>
+                                   Foreground="{DynamicResource TextPrimary}"/>
                     </StackPanel>
                 </Border>
             </Grid>

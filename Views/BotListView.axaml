@@ -13,7 +13,6 @@
     <UserControl.Resources>
         <conv:StatusToDotColorConverter x:Key="StatusDotColor"/>
         <conv:StatusToPillBackgroundConverter x:Key="StatusPillBg"/>
-        <conv:StatusToPillForegroundConverter x:Key="StatusPillFg"/>
     </UserControl.Resources>
 
     <StackPanel Spacing="0">
@@ -198,7 +197,7 @@
                                                         Padding="8,2"
                                                         VerticalAlignment="Center">
                                                     <TextBlock Text="{DynamicResource BotList_Update}" FontSize="11" FontWeight="Medium"
-                                                               Foreground="{DynamicResource AccentColor}"/>
+                                                               Foreground="{DynamicResource TextPrimary}"/>
                                                 </Border>
                                             </StackPanel>
                                             <TextBlock Text="{Binding BotPath}" FontSize="11"
@@ -218,7 +217,7 @@
                                                              Fill="{Binding State, Converter={StaticResource StatusDotColor}}"/>
                                                     <TextBlock Text="{Binding StatusText}"
                                                                FontSize="12" FontWeight="Medium"
-                                                               Foreground="{Binding State, Converter={StaticResource StatusPillFg}}"/>
+                                                               Foreground="{DynamicResource TextPrimary}"/>
                                                 </StackPanel>
                                             </Border>
                                             <Viewbox Width="16" Height="16">

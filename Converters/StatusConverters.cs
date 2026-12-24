@@ -41,15 +41,6 @@ public class StatusToPillBackgroundConverter : IValueConverter
         => throw new NotSupportedException();
 }
 
-public class StatusToPillForegroundConverter : IValueConverter
-{
-    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
-        => new SolidColorBrush(Palette.ForState(value));
-
-    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
-        => throw new NotSupportedException();
-}
-
 public class DepStatusToDotColorConverter : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)

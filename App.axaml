@@ -133,7 +133,7 @@
         <!-- Primary Button -->
         <Style Selector="Button.btn-primary">
             <Setter Property="Background" Value="{DynamicResource AccentColor}"/>
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentFg}"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="CornerRadius" Value="6"/>
             <Setter Property="Padding" Value="16,0"/>
@@ -146,6 +146,7 @@
         </Style>
         <Style Selector="Button.btn-primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource AccentColor}"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentFg}"/>
             <Setter Property="Opacity" Value="0.9"/>
         </Style>
 
@@ -280,7 +281,7 @@
         </Style>
         <Style Selector="Button.btn-primary:disabled /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource AccentColor}"/>
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentFg}"/>
         </Style>
         <Style Selector="Button.btn-primary:disabled">
             <Setter Property="Opacity" Value="0.45"/>
@@ -377,11 +378,11 @@
 
         <!-- "Newer version" pill in the footer -->
         <Style Selector="Button.update-pill">
-            <Setter Property="Background" Value="#2f9e44"/>
+            <Setter Property="Background" Value="#27803a"/>
             <Setter Property="Foreground" Value="White"/>
         </Style>
         <Style Selector="Button.update-pill:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="#2b8a3e"/>
+            <Setter Property="Background" Value="#237a36"/>
             <Setter Property="Foreground" Value="White"/>
         </Style>
 
