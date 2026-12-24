@@ -34,13 +34,11 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            LocalizationService.Instance.SetLanguage("en-US");
+            // The language comes first, because the view model can show a message at once.
+            var botRepository = new JsonBotRepository();
+            LocalizationService.Instance.SetLanguage(botRepository.GetConfig().Language);
 
-            ViewModel = new MainWindowViewModel();
-
-            var config = ViewModel.GetConfig();
-            if (config.Language != "en-US")
-                LocalizationService.Instance.SetLanguage(config.Language);
+            ViewModel = new MainWindowViewModel(botRepository);
 
             MainWindow = new MainWindow
             {

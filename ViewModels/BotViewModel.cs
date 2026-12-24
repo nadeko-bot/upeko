@@ -230,7 +230,8 @@ public partial class BotViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private void StartBot()
     {
-        if (!IsReady)
+        // The resume of the last session can reach a bot that the user deleted in the meantime.
+        if (_disposed || !IsReady)
             return;
 
         if (IsBlockedByInstall())
@@ -302,6 +303,7 @@ public partial class BotViewModel : ViewModelBase, IDisposable
 
         _process = process;
         _bot.WasRunning = true;
+        LeftoverBot.Remember(_bot, process);
         Parent.UpdateBot(_bot);
         UpdateCurrentActivity();
 
@@ -701,7 +703,7 @@ public partial class BotViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private void ShowDeleteModal()
     {
-        Parent?.RequestDelete(Bot.Name);
+        Parent?.RequestDelete(this);
     }
 
     [RelayCommand]

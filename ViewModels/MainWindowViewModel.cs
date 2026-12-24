@@ -59,7 +59,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(DeleteModalMessage))]
-    private string _deleteModalBotName = string.Empty;
+    private BotViewModel? _botToDelete;
 
     [ObservableProperty]
     private bool _isExitModalOpen;
@@ -89,11 +89,12 @@ public partial class MainWindowViewModel : ViewModelBase
     private readonly BotListViewModel _botListViewModel;
     private readonly DispatcherTimer _updateTimer;
     private DispatcherTimer? _toastTimer;
+    private readonly Queue<(string Message, ToastKind Kind)> _waitingToasts = new();
 
     public string CurrentVersion { get; }
 
     public string DeleteModalMessage =>
-        $"{Loc["Modal_DeletePrefix"]}{DeleteModalBotName}{Loc["Modal_DeleteSuffix"]}";
+        $"{Loc["Modal_DeletePrefix"]}{BotToDelete?.Name}{Loc["Modal_DeleteSuffix"]}";
 
     public string ExitModalMessage =>
         string.Format(Loc["Modal_ExitMessage"], RunningBotCount);
@@ -104,16 +105,14 @@ public partial class MainWindowViewModel : ViewModelBase
     /// </summary>
     public Action? CloseRequested { get; set; }
 
-    public ConfigModel GetConfig() => _botListViewModel.GetConfig();
-
-    public MainWindowViewModel()
+    public MainWindowViewModel(IBotRepository botRepository)
     {
         Ffmpeg = new FfmpegDepViewModel();
         Ytdlp = new YtdlDepViewModel();
         Js = new JsDepViewModel();
         Changelog = new ChangelogViewModel(this);
 
-        _botListViewModel = new BotListViewModel(this);
+        _botListViewModel = new BotListViewModel(this, botRepository);
         _currentView = _botListViewModel;
 
         var config = _botListViewModel.GetConfig();
@@ -272,8 +271,18 @@ public partial class MainWindowViewModel : ViewModelBase
         CurrentView = botViewModel;
     }
 
+    /// <summary>
+    /// Shows a message in place of the one that is visible. While an error is visible, a different message waits.
+    /// </summary>
     public void ShowToast(string message, ToastKind kind = ToastKind.Info)
     {
+        if (IsToastVisible && ToastKind == ToastKind.Error && message != ToastMessage)
+        {
+            if (!_waitingToasts.Contains((message, kind)))
+                _waitingToasts.Enqueue((message, kind));
+            return;
+        }
+
         ToastMessage = message;
         ToastKind = kind;
         IsToastVisible = true;
@@ -284,11 +293,7 @@ public partial class MainWindowViewModel : ViewModelBase
             // Errors stay longer, they usually need to be read.
             Interval = TimeSpan.FromSeconds(kind == ToastKind.Error ? 8 : 3)
         };
-        _toastTimer.Tick += (_, _) =>
-        {
-            IsToastVisible = false;
-            _toastTimer?.Stop();
-        };
+        _toastTimer.Tick += (_, _) => DismissToast();
         _toastTimer.Start();
     }
 
@@ -297,11 +302,14 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         _toastTimer?.Stop();
         IsToastVisible = false;
+
+        if (_waitingToasts.TryDequeue(out var next))
+            ShowToast(next.Message, next.Kind);
     }
 
-    public void RequestDelete(string botName)
+    public void RequestDelete(BotViewModel bot)
     {
-        DeleteModalBotName = botName;
+        BotToDelete = bot;
         IsDeleteModalOpen = true;
     }
 
@@ -318,12 +326,15 @@ public partial class MainWindowViewModel : ViewModelBase
         if (IsInstallRunning())
             return;
 
-        if (CurrentView is BotViewModel detail)
-        {
-            _botListViewModel.RemoveBot(detail);
+        // Not the bot on the page: upeko can open the page of another bot while the dialog is open.
+        if (BotToDelete is not { } bot)
+            return;
+
+        _botListViewModel.RemoveBot(bot);
+        if (CurrentView == bot)
             NavigateToList();
-            ShowToast(Loc["Toast_InstanceDeleted"], ToastKind.Success);
-        }
+        BotToDelete = null;
+        ShowToast(Loc["Toast_InstanceDeleted"], ToastKind.Success);
     }
 
     /// <summary>

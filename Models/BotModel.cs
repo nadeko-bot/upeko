@@ -18,6 +18,13 @@ namespace upeko.Models
         public string? PathUri { get; set; }
 
         public bool WasRunning { get; set; }
+
+        /// <summary>
+        /// The process of the last start, so that upeko can stop it after a crash.
+        /// </summary>
+        public int? ProcessId { get; set; }
+
+        public DateTime? ProcessStartedAt { get; set; }
     }
 
     [JsonSerializable(typeof(BotModel))]

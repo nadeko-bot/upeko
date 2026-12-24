@@ -27,13 +27,14 @@ public partial class BotListViewModel : ViewModelBase
 
     public ReleaseNewsViewModel ReleaseNews { get; }
 
-    public BotListViewModel(MainWindowViewModel main)
+    public BotListViewModel(MainWindowViewModel main, IBotRepository botRepository)
     {
         _main = main;
-        _botRepository = new JsonBotRepository();
+        _botRepository = botRepository;
 
         if (_botRepository.RecoveredFromBackup)
-            _main.ShowToast(Loc["Toast_RecoveredFromBackup"], ToastKind.Info);
+            // An error, so that the message about the resumed bots does not replace it.
+            _main.ShowToast(Loc["Toast_RecoveredFromBackup"], ToastKind.Error);
         else if (_botRepository.LegacyListFailed)
             _main.ShowToast(Loc["Toast_LegacyListFailed"], ToastKind.Error);
         else if (_botRepository.FailedImports.Count > 0)
@@ -55,7 +56,11 @@ public partial class BotListViewModel : ViewModelBase
     {
         Bots.Clear();
         foreach (var botModel in _botRepository.GetBots())
+        {
+            // Before the bot is in the list, so that nothing can start or update it while the old process runs.
+            LeftoverBot.Stop(botModel);
             Bots.Add(new BotViewModel(this, botModel));
+        }
     }
 
     private async Task ResumeSessionAsync()
@@ -158,9 +163,9 @@ public partial class BotListViewModel : ViewModelBase
         _main.NavigateToList();
     }
 
-    public void RequestDelete(string botName)
+    public void RequestDelete(BotViewModel bot)
     {
-        _main.RequestDelete(botName);
+        _main.RequestDelete(bot);
     }
 
     public void ShowToast(string message, ToastKind kind = ToastKind.Info)

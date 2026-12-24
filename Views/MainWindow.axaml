@@ -44,10 +44,6 @@
         </DataTemplate>
     </Window.DataTemplates>
 
-    <Design.DataContext>
-        <vm:MainWindowViewModel/>
-    </Design.DataContext>
-
     <Panel>
         <!-- Main Layout -->
         <DockPanel>
