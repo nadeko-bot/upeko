@@ -5,8 +5,6 @@
     <!-- App / MainWindow -->
     <x:String x:Key="App_Name">Upeko</x:String>
     <x:String x:Key="MainWindow_Title">Upeko — Menedżer botów</x:String>
-    <x:String x:Key="MainWindow_MinimizeToTrayTip">Minimalizuj do zasobnika przy zamykaniu</x:String>
-    <x:String x:Key="MainWindow_ToggleThemeTip">Zmień motyw</x:String>
     <x:String x:Key="MainWindow_DiscordTip">Dołącz do Discorda Nadeko Bot</x:String>
     <x:String x:Key="MainWindow_NewerVersion">Nowsza wersja</x:String>
     <x:String x:Key="MainWindow_NewerVersionTip">Kliknij, aby pobrać najnowszą wersję Upeko</x:String>
@@ -180,4 +178,15 @@
     <x:String x:Key="ReleaseNews_Removed">Usunięte: {0}</x:String>
     <x:String x:Key="ReleaseNews_More">i jeszcze {0}</x:String>
     <x:String x:Key="ReleaseNews_Hide">Ukryj do następnej wersji</x:String>
+    <!-- Settings dialog, and the start after a login -->
+    <x:String x:Key="Settings_Title">Ustawienia</x:String>
+    <x:String x:Key="Settings_StartAtLogin">Uruchamiaj Upeko po zalogowaniu</x:String>
+    <x:String x:Key="Settings_StartAtLoginHelp">Upeko otwiera się w zasobniku, a boty, które działały, uruchamiają się ponownie. Boty pozostają offline, dopóki nie zalogujesz się na tym komputerze.</x:String>
+    <x:String x:Key="Settings_KeepInTray">Działaj dalej po zamknięciu okna</x:String>
+    <x:String x:Key="Settings_KeepInTrayHelp">Upeko i Twoje boty działają dalej w zasobniku systemowym.</x:String>
+    <x:String x:Key="Settings_DarkTheme">Ciemny motyw</x:String>
+    <x:String x:Key="Settings_Language">Język</x:String>
+    <x:String x:Key="Settings_StartAtLoginFailed">Nie udało się zmienić tego ustawienia: {0}</x:String>
+    <x:String x:Key="Settings_MoveAppFirst">Przenieś Upeko do folderu Aplikacje i otwórz je stamtąd. Potem włącz to ustawienie.</x:String>
+    <x:String x:Key="Toast_WaitingForNetwork">Brak połączenia z internetem. Boty uruchomią się, gdy połączenie wróci, albo za 5 minut.</x:String>
 </ResourceDictionary>

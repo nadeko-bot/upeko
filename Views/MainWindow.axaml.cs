@@ -27,6 +27,11 @@ public partial class MainWindow : Window
         Close();
     }
 
+    /// <summary>
+    /// The next request to close the window closes it, and does not hide it or ask the user.
+    /// </summary>
+    public void AllowClose() => _forceClose = true;
+
     protected override void OnDataContextChanged(EventArgs e)
     {
         base.OnDataContextChanged(e);
@@ -63,6 +68,11 @@ public partial class MainWindow : Window
                 vm.CancelExitCommand.Execute(null);
                 e.Handled = true;
             }
+            else if (vm.IsSettingsOpen)
+            {
+                vm.CloseSettingsCommand.Execute(null);
+                e.Handled = true;
+            }
         }
 
         base.OnKeyDown(e);
@@ -72,6 +82,13 @@ public partial class MainWindow : Window
     {
         if (_forceClose)
         {
+            base.OnClosing(e);
+            return;
+        }
+
+        if (e.CloseReason == WindowCloseReason.OSShutdown && Application.Current is App stoppingApp)
+        {
+            e.Cancel = !stoppingApp.TryStopForSystemShutdown();
             base.OnClosing(e);
             return;
         }

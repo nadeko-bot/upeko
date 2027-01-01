@@ -5,8 +5,6 @@
     <!-- App / MainWindow -->
     <x:String x:Key="App_Name">Upeko</x:String>
     <x:String x:Key="MainWindow_Title">Upeko — Gestor de Bots</x:String>
-    <x:String x:Key="MainWindow_MinimizeToTrayTip">Minimizar a la bandeja al cerrar</x:String>
-    <x:String x:Key="MainWindow_ToggleThemeTip">Cambiar tema</x:String>
     <x:String x:Key="MainWindow_DiscordTip">Unirse al Discord de Nadeko Bot</x:String>
     <x:String x:Key="MainWindow_NewerVersion">Nueva versión</x:String>
     <x:String x:Key="MainWindow_NewerVersionTip">Haz clic para descargar la última versión de Upeko</x:String>
@@ -180,4 +178,15 @@
     <x:String x:Key="ReleaseNews_Removed">Eliminados: {0}</x:String>
     <x:String x:Key="ReleaseNews_More">y {0} más</x:String>
     <x:String x:Key="ReleaseNews_Hide">Ocultar hasta la próxima versión</x:String>
+    <!-- Settings dialog, and the start after a login -->
+    <x:String x:Key="Settings_Title">Ajustes</x:String>
+    <x:String x:Key="Settings_StartAtLogin">Iniciar Upeko al iniciar sesión</x:String>
+    <x:String x:Key="Settings_StartAtLoginHelp">Upeko se abre en la bandeja del sistema y los bots que estaban en ejecución vuelven a iniciarse. Tus bots siguen desconectados hasta que inicies sesión en este ordenador.</x:String>
+    <x:String x:Key="Settings_KeepInTray">Seguir en ejecución al cerrar la ventana</x:String>
+    <x:String x:Key="Settings_KeepInTrayHelp">Upeko y tus bots siguen activos en la bandeja del sistema.</x:String>
+    <x:String x:Key="Settings_DarkTheme">Tema oscuro</x:String>
+    <x:String x:Key="Settings_Language">Idioma</x:String>
+    <x:String x:Key="Settings_StartAtLoginFailed">No se pudo cambiar este ajuste: {0}</x:String>
+    <x:String x:Key="Settings_MoveAppFirst">Mueve Upeko a la carpeta Aplicaciones y ábrelo desde allí. Después activa este ajuste.</x:String>
+    <x:String x:Key="Toast_WaitingForNetwork">Todavía no hay conexión a Internet. Tus bots se iniciarán cuando vuelva, o en 5 minutos.</x:String>
 </ResourceDictionary>

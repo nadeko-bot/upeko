@@ -5,8 +5,6 @@
     <!-- App / MainWindow -->
     <x:String x:Key="App_Name">Upeko</x:String>
     <x:String x:Key="MainWindow_Title">Upeko — Bot Manager</x:String>
-    <x:String x:Key="MainWindow_MinimizeToTrayTip">Minimize to tray on close</x:String>
-    <x:String x:Key="MainWindow_ToggleThemeTip">Toggle theme</x:String>
     <x:String x:Key="MainWindow_DiscordTip">Join the Nadeko Bot Discord</x:String>
     <x:String x:Key="MainWindow_NewerVersion">Newer Version</x:String>
     <x:String x:Key="MainWindow_NewerVersionTip">Click to download the latest version of upeko</x:String>
@@ -180,4 +178,15 @@
     <x:String x:Key="ReleaseNews_Removed">{0} removed</x:String>
     <x:String x:Key="ReleaseNews_More">and {0} more</x:String>
     <x:String x:Key="ReleaseNews_Hide">Hide until the next release</x:String>
+    <!-- Settings dialog, and the start after a login -->
+    <x:String x:Key="Settings_Title">Settings</x:String>
+    <x:String x:Key="Settings_StartAtLogin">Start Upeko when I log in</x:String>
+    <x:String x:Key="Settings_StartAtLoginHelp">Upeko opens in the tray, and bots that were running start again. Your bots stay offline until you log in to this computer.</x:String>
+    <x:String x:Key="Settings_KeepInTray">Keep running when I close the window</x:String>
+    <x:String x:Key="Settings_KeepInTrayHelp">Upeko and your bots stay on in the system tray.</x:String>
+    <x:String x:Key="Settings_DarkTheme">Dark theme</x:String>
+    <x:String x:Key="Settings_Language">Language</x:String>
+    <x:String x:Key="Settings_StartAtLoginFailed">Could not change this setting: {0}</x:String>
+    <x:String x:Key="Settings_MoveAppFirst">Move Upeko to your Applications folder and open it from there. Then turn this on.</x:String>
+    <x:String x:Key="Toast_WaitingForNetwork">No internet connection yet. Your bots start when it is back, or in 5 minutes.</x:String>
 </ResourceDictionary>

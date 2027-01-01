@@ -29,6 +29,7 @@ public partial class BotViewModel : ViewModelBase, IDisposable
     private bool _disposed;
     private readonly DispatcherTimer _logTimer = new() { Interval = TimeSpan.FromMilliseconds(250) };
     private int _shownLogVersion;
+    private DateTime? _normalExitAt;
 
     public BotModel Bot => _bot;
     public BotListViewModel Parent { get; } = null!;
@@ -302,6 +303,7 @@ public partial class BotViewModel : ViewModelBase, IDisposable
         }
 
         _process = process;
+        _normalExitAt = null;
         _bot.WasRunning = true;
         LeftoverBot.Remember(_bot, process);
         Parent.UpdateBot(_bot);
@@ -353,13 +355,20 @@ public partial class BotViewModel : ViewModelBase, IDisposable
             if (_process != process)
                 return;
 
-            _process = null;
-            _bot.WasRunning = false;
-            Parent.UpdateBot(_bot);
-            UpdateCurrentActivity();
-
             int? exitCode = null;
             try { exitCode = process.ExitCode; } catch { }
+
+            _process = null;
+            // Code 0 is a normal stop, for example with the .die command. A bot that failed or was killed
+            // starts again the next time upeko opens.
+            if (exitCode == 0)
+            {
+                _normalExitAt = DateTime.UtcNow;
+                _bot.WasRunning = false;
+                Parent.UpdateBot(_bot);
+            }
+            UpdateCurrentActivity();
+
             var error = Output.LastError;
             Log.Warning("Bot {BotName} exited on its own with code {ExitCode}. Last error: {Error}", Bot.Name, exitCode, error);
             Parent.ShowToast(error is null
@@ -426,6 +435,19 @@ public partial class BotViewModel : ViewModelBase, IDisposable
         Log.Information("Stopping bot {BotName} because upeko is exiting", Bot.Name);
         KillProcess();
         UpdateCurrentActivity();
+    }
+
+    /// <summary>
+    /// The system can stop the bot before it tells upeko about the shutdown. That looks like a normal stop.
+    /// </summary>
+    public void KeepRunningAfterSystemShutdown(DateTime requestedAt)
+    {
+        if (_normalExitAt is not { } exitAt || requestedAt - exitAt > TimeSpan.FromSeconds(30))
+            return;
+
+        Log.Information("Bot {BotName} stopped just before the system shutdown, so it starts again next time", Bot.Name);
+        _bot.WasRunning = true;
+        Parent.UpdateBot(_bot);
     }
 
     /// <summary>

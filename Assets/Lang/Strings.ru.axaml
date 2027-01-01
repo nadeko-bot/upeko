@@ -5,8 +5,6 @@
     <!-- App / MainWindow -->
     <x:String x:Key="App_Name">Upeko</x:String>
     <x:String x:Key="MainWindow_Title">Upeko — Менеджер ботов</x:String>
-    <x:String x:Key="MainWindow_MinimizeToTrayTip">Сворачивать в трей при закрытии</x:String>
-    <x:String x:Key="MainWindow_ToggleThemeTip">Сменить тему</x:String>
     <x:String x:Key="MainWindow_DiscordTip">Присоединиться к серверу Nadeko Bot в Discord</x:String>
     <x:String x:Key="MainWindow_NewerVersion">Новая версия</x:String>
     <x:String x:Key="MainWindow_NewerVersionTip">Нажмите, чтобы скачать последнюю версию Upeko</x:String>
@@ -180,4 +178,15 @@
     <x:String x:Key="ReleaseNews_Removed">Удалено: {0}</x:String>
     <x:String x:Key="ReleaseNews_More">и ещё {0}</x:String>
     <x:String x:Key="ReleaseNews_Hide">Скрыть до следующей версии</x:String>
+    <!-- Settings dialog, and the start after a login -->
+    <x:String x:Key="Settings_Title">Настройки</x:String>
+    <x:String x:Key="Settings_StartAtLogin">Запускать Upeko при входе в систему</x:String>
+    <x:String x:Key="Settings_StartAtLoginHelp">Upeko откроется в трее, а боты, которые работали, запустятся снова. Боты остаются офлайн, пока вы не войдёте в систему на этом компьютере.</x:String>
+    <x:String x:Key="Settings_KeepInTray">Продолжать работу после закрытия окна</x:String>
+    <x:String x:Key="Settings_KeepInTrayHelp">Upeko и ваши боты продолжат работать в трее.</x:String>
+    <x:String x:Key="Settings_DarkTheme">Тёмная тема</x:String>
+    <x:String x:Key="Settings_Language">Язык</x:String>
+    <x:String x:Key="Settings_StartAtLoginFailed">Не удалось изменить эту настройку: {0}</x:String>
+    <x:String x:Key="Settings_MoveAppFirst">Переместите Upeko в папку «Программы» и откройте его оттуда. Затем включите эту настройку.</x:String>
+    <x:String x:Key="Toast_WaitingForNetwork">Пока нет подключения к интернету. Боты запустятся, когда оно появится, или через 5 минут.</x:String>
 </ResourceDictionary>

@@ -69,6 +69,15 @@ public partial class MainWindowViewModel : ViewModelBase
     private int _runningBotCount;
 
     [ObservableProperty]
+    private bool _isSettingsOpen;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasStartAtLoginError))]
+    private string? _startAtLoginError;
+
+    public bool HasStartAtLoginError => StartAtLoginError is not null;
+
+    [ObservableProperty]
     private bool _minimizeToTray = true;
 
     [ObservableProperty]
@@ -183,6 +192,9 @@ public partial class MainWindowViewModel : ViewModelBase
 
     partial void OnIsDarkThemeChanged(bool value)
     {
+        if (Application.Current != null)
+            Application.Current.RequestedThemeVariant = value ? ThemeVariant.Dark : ThemeVariant.Light;
+
         var config = _botListViewModel.GetConfig();
         config.IsDarkTheme = value;
         _botListViewModel.SaveConfig();
@@ -198,17 +210,58 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void ToggleMinimizeToTray()
+    private void OpenSettings()
     {
-        MinimizeToTray = !MinimizeToTray;
+        StartAtLoginError = null;
+        // The user can also change it in the system.
+        ReadStartAtLogin();
+        IsSettingsOpen = true;
     }
 
     [RelayCommand]
-    private void ToggleTheme()
+    private void CloseSettings()
     {
-        IsDarkTheme = !IsDarkTheme;
-        if (Application.Current != null)
-            Application.Current.RequestedThemeVariant = IsDarkTheme ? ThemeVariant.Dark : ThemeVariant.Light;
+        IsSettingsOpen = false;
+    }
+
+    private bool _startAtLogin;
+
+    public bool StartAtLogin
+    {
+        get => _startAtLogin;
+        set
+        {
+            if (SetProperty(ref _startAtLogin, value))
+                ApplyStartAtLogin(value);
+        }
+    }
+
+    private void ReadStartAtLogin()
+        => SetProperty(ref _startAtLogin, AutoStart.Instance.IsEnabled, nameof(StartAtLogin));
+
+    private void ApplyStartAtLogin(bool enable)
+    {
+        StartAtLoginError = null;
+        try
+        {
+            if (enable && AutoStart.Instance.MustMoveAppFirst)
+                StartAtLoginError = Loc["Settings_MoveAppFirst"];
+            else if (enable)
+                AutoStart.Instance.Enable();
+            else
+                AutoStart.Instance.Disable();
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "Could not change the autostart entry");
+            StartAtLoginError = string.Format(Loc["Settings_StartAtLoginFailed"], ex.Message);
+        }
+
+        // Later, because the switch ignores a change that comes while it sets the value.
+        if (HasStartAtLoginError)
+            Dispatcher.UIThread.Post(ReadStartAtLogin);
+        else
+            Log.Information("Start at login: {Enabled}", enable);
     }
 
     [RelayCommand]
@@ -354,12 +407,14 @@ public partial class MainWindowViewModel : ViewModelBase
         return false;
     }
 
+    public bool IsInstallingBot => _botListViewModel.Bots.Any(b => b.IsInstalling);
+
     /// <summary>
     /// True, with a message to the user, while the files of a bot are replaced.
     /// </summary>
     private bool IsInstallRunning()
     {
-        if (!_botListViewModel.Bots.Any(b => b.IsInstalling))
+        if (!IsInstallingBot)
             return false;
 
         ShowToast(Loc["Toast_InstallRunning"]);
@@ -385,6 +440,8 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     public void StopBotsForExit() => _botListViewModel.StopAllForExit();
+
+    public void StopBotsForSystemShutdown(DateTime requestedAt) => _botListViewModel.StopAllForSystemShutdown(requestedAt);
 
     [RelayCommand]
     private async Task InstallDep(string dep)

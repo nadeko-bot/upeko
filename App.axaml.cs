@@ -1,13 +1,16 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Runtime.InteropServices;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Platform;
 using Avalonia.Threading;
+using Serilog;
 using upeko.Services;
 using upeko.ViewModels;
 using upeko.Views;
@@ -24,6 +27,8 @@ public partial class App : Application
     private NativeMenuItem? _exitItem;
     private readonly Dictionary<string, DateTime> _lastNotification = new();
     private bool _quitting;
+    private static volatile bool _showRequested;
+    private PosixSignalRegistration? _terminateSignal;
 
     public override void Initialize()
     {
@@ -44,10 +49,17 @@ public partial class App : Application
             {
                 DataContext = ViewModel,
             };
-            desktop.MainWindow = MainWindow;
+            // Avalonia shows this window at startup. Without it, Upeko starts in the tray.
+            if (_showRequested || desktop.Args?.Contains(AutoStart.BackgroundArgument) != true)
+                desktop.MainWindow = MainWindow;
 
             // The window hides to the tray instead of closing, so only Quit() ends the app.
             desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            desktop.ShutdownRequested += OnShutdownRequested;
+            if (!OperatingSystem.IsWindows())
+                _terminateSignal = PosixSignalRegistration.Create(PosixSignal.SIGTERM, OnTerminateSignal);
+
+            AutoStart.Instance.CorrectPath();
 
             SetupTrayIcon();
         }
@@ -114,8 +126,9 @@ public partial class App : Application
     /// </summary>
     public static void ShowFromAnotherInstance()
     {
-        // Before Avalonia is set up, Dispatcher.UIThread would bind to this background thread. The window shows at startup anyway.
-        if (Current is App app)
+        _showRequested = true;
+        // Before the window exists, Dispatcher.UIThread could bind to this background thread. The startup reads the request.
+        if (MainWindow is not null && Current is App app)
             Dispatcher.UIThread.Post(app.ShowMainWindow);
     }
 
@@ -150,6 +163,59 @@ public partial class App : Application
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             desktop.Shutdown();
+    }
+
+    /// <summary>
+    /// The system shuts down, restarts or logs the user off.
+    /// </summary>
+    private void OnShutdownRequested(object? sender, ShutdownRequestedEventArgs e)
+    {
+        // On macOS, Quit in the Dock also comes here. Only MainWindow.OnClosing can tell the two apart, and
+        // Avalonia does not call it for a window that was never open. Without a window, Quit can quit.
+        if (OperatingSystem.IsMacOS() && sender is IClassicDesktopStyleApplicationLifetime { Windows.Count: > 0 })
+            return;
+
+        if (!TryStopForSystemShutdown())
+            e.Cancel = true;
+    }
+
+    /// <summary>
+    /// Linux and macOS can end a session with this signal. It reaches the bots at the same time.
+    /// </summary>
+    private void OnTerminateSignal(PosixSignalContext context)
+    {
+        context.Cancel = true;
+        var requestedAt = DateTime.UtcNow;
+        Dispatcher.UIThread.Post(async () =>
+        {
+            while (!TryStopForSystemShutdown(requestedAt))
+                await Task.Delay(500);
+
+            if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+                desktop.Shutdown();
+        });
+    }
+
+    /// <summary>
+    /// Stops the bots so that they start again with the next Upeko, and lets the window close.
+    /// </summary>
+    /// <param name="requestedAt">When the system asked, if that is not now.</param>
+    /// <returns>False while the files of a bot are replaced.</returns>
+    public bool TryStopForSystemShutdown(DateTime? requestedAt = null)
+    {
+        if (_quitting)
+            return true;
+
+        if (ViewModel?.IsInstallingBot == true)
+            return false;
+
+        Log.Information("The system asked Upeko to stop");
+        _quitting = true;
+        ViewModel?.StopBotsForSystemShutdown(requestedAt ?? DateTime.UtcNow);
+        _trayIcon?.Dispose();
+        _trayIcon = null;
+        (MainWindow as MainWindow)?.AllowClose();
+        return true;
     }
 
     public void SendSystemNotification(string title, string message)

@@ -41,6 +41,7 @@
                     </GeometryDrawing>
                 </DrawingGroup>
             </DrawingImage>
+            <BoxShadows x:Key="DialogShadow">0 4 16 0 #40000000</BoxShadows>
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Light">
                     <SolidColorBrush x:Key="AppBackground" Color="#ffffff"/>
@@ -67,6 +68,12 @@
                     <SolidColorBrush x:Key="ErrorBgSubtle" Color="#0de5484d"/>
                     <SolidColorBrush x:Key="ErrorBorderSubtle" Color="#33e5484d"/>
                     <SolidColorBrush x:Key="CodeBackground" Color="#f0f0f0"/>
+                    <StaticResource x:Key="ToggleSwitchFillOn" ResourceKey="AccentColor"/>
+                    <StaticResource x:Key="ToggleSwitchFillOnPointerOver" ResourceKey="AccentColor"/>
+                    <StaticResource x:Key="ToggleSwitchFillOnPressed" ResourceKey="AccentColor"/>
+                    <StaticResource x:Key="ToggleSwitchKnobFillOn" ResourceKey="AccentFg"/>
+                    <StaticResource x:Key="ToggleSwitchKnobFillOnPointerOver" ResourceKey="AccentFg"/>
+                    <StaticResource x:Key="ToggleSwitchKnobFillOnPressed" ResourceKey="AccentFg"/>
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
                     <SolidColorBrush x:Key="AppBackground" Color="#000000"/>
@@ -94,6 +101,12 @@
                     <SolidColorBrush x:Key="ErrorBgSubtle" Color="#0de5484d"/>
                     <SolidColorBrush x:Key="ErrorBorderSubtle" Color="#33e5484d"/>
                     <SolidColorBrush x:Key="CodeBackground" Color="#222222"/>
+                    <StaticResource x:Key="ToggleSwitchFillOn" ResourceKey="AccentColor"/>
+                    <StaticResource x:Key="ToggleSwitchFillOnPointerOver" ResourceKey="AccentColor"/>
+                    <StaticResource x:Key="ToggleSwitchFillOnPressed" ResourceKey="AccentColor"/>
+                    <StaticResource x:Key="ToggleSwitchKnobFillOn" ResourceKey="AccentFg"/>
+                    <StaticResource x:Key="ToggleSwitchKnobFillOnPointerOver" ResourceKey="AccentFg"/>
+                    <StaticResource x:Key="ToggleSwitchKnobFillOnPressed" ResourceKey="AccentFg"/>
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
         </ResourceDictionary>
@@ -317,6 +330,34 @@
         </Style>
         <Style Selector="Button.backdrop:pressed">
             <Setter Property="RenderTransform" Value="none"/>
+        </Style>
+
+        <!-- One setting: its name and a line of help at the left, its control at the right -->
+        <Style Selector="Border.setting">
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="Padding" Value="0,14"/>
+        </Style>
+        <Style Selector="Border.setting.last">
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style Selector="Border.setting TextBlock.name">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+        </Style>
+        <Style Selector="Border.setting TextBlock.help">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="LineHeight" Value="18"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+        </Style>
+        <Style Selector="Border.setting ToggleSwitch">
+            <Setter Property="OnContent" Value=""/>
+            <Setter Property="OffContent" Value=""/>
+            <Setter Property="Width" Value="40"/>
+            <Setter Property="Cursor" Value="Hand"/>
         </Style>
 
         <!-- NadeKloud card and strip on the bot list -->

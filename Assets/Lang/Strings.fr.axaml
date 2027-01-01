@@ -5,8 +5,6 @@
     <!-- App / MainWindow -->
     <x:String x:Key="App_Name">Upeko</x:String>
     <x:String x:Key="MainWindow_Title">Upeko — Gestionnaire de Bots</x:String>
-    <x:String x:Key="MainWindow_MinimizeToTrayTip">Réduire dans la zone de notification à la fermeture</x:String>
-    <x:String x:Key="MainWindow_ToggleThemeTip">Changer de thème</x:String>
     <x:String x:Key="MainWindow_DiscordTip">Rejoindre le Discord Nadeko Bot</x:String>
     <x:String x:Key="MainWindow_NewerVersion">Nouvelle version</x:String>
     <x:String x:Key="MainWindow_NewerVersionTip">Cliquer pour télécharger la dernière version d'upeko</x:String>
@@ -180,4 +178,15 @@
     <x:String x:Key="ReleaseNews_Removed">Suppressions : {0}</x:String>
     <x:String x:Key="ReleaseNews_More">et {0} autres</x:String>
     <x:String x:Key="ReleaseNews_Hide">Masquer jusqu'à la prochaine version</x:String>
+    <!-- Settings dialog, and the start after a login -->
+    <x:String x:Key="Settings_Title">Paramètres</x:String>
+    <x:String x:Key="Settings_StartAtLogin">Lancer Upeko à l'ouverture de session</x:String>
+    <x:String x:Key="Settings_StartAtLoginHelp">Upeko s'ouvre dans la zone de notification et les bots qui étaient en cours d'exécution redémarrent. Vos bots restent hors ligne tant que vous n'avez pas ouvert de session sur cet ordinateur.</x:String>
+    <x:String x:Key="Settings_KeepInTray">Continuer après la fermeture de la fenêtre</x:String>
+    <x:String x:Key="Settings_KeepInTrayHelp">Upeko et vos bots restent actifs dans la zone de notification.</x:String>
+    <x:String x:Key="Settings_DarkTheme">Thème sombre</x:String>
+    <x:String x:Key="Settings_Language">Langue</x:String>
+    <x:String x:Key="Settings_StartAtLoginFailed">Impossible de modifier ce paramètre : {0}</x:String>
+    <x:String x:Key="Settings_MoveAppFirst">Déplacez Upeko dans le dossier Applications et ouvrez-le depuis ce dossier. Activez ensuite ce paramètre.</x:String>
+    <x:String x:Key="Toast_WaitingForNetwork">Pas encore de connexion Internet. Vos bots démarreront dès son retour, ou dans 5 minutes.</x:String>
 </ResourceDictionary>

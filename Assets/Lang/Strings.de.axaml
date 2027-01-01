@@ -5,8 +5,6 @@
     <!-- App / MainWindow -->
     <x:String x:Key="App_Name">Upeko</x:String>
     <x:String x:Key="MainWindow_Title">Upeko — Bot-Verwaltung</x:String>
-    <x:String x:Key="MainWindow_MinimizeToTrayTip">Beim Schließen in den Infobereich minimieren</x:String>
-    <x:String x:Key="MainWindow_ToggleThemeTip">Design wechseln</x:String>
     <x:String x:Key="MainWindow_DiscordTip">Dem Nadeko Bot Discord beitreten</x:String>
     <x:String x:Key="MainWindow_NewerVersion">Neuere Version</x:String>
     <x:String x:Key="MainWindow_NewerVersionTip">Klicken, um die neueste Version von Upeko herunterzuladen</x:String>
@@ -180,4 +178,15 @@
     <x:String x:Key="ReleaseNews_Removed">{0} entfernt</x:String>
     <x:String x:Key="ReleaseNews_More">und {0} weitere</x:String>
     <x:String x:Key="ReleaseNews_Hide">Bis zur nächsten Version ausblenden</x:String>
+    <!-- Settings dialog, and the start after a login -->
+    <x:String x:Key="Settings_Title">Einstellungen</x:String>
+    <x:String x:Key="Settings_StartAtLogin">Upeko beim Anmelden starten</x:String>
+    <x:String x:Key="Settings_StartAtLoginHelp">Upeko öffnet sich im Infobereich, und Bots, die zuletzt liefen, starten wieder. Ihre Bots bleiben offline, bis Sie sich an diesem Computer anmelden.</x:String>
+    <x:String x:Key="Settings_KeepInTray">Beim Schließen des Fensters weiterlaufen</x:String>
+    <x:String x:Key="Settings_KeepInTrayHelp">Upeko und Ihre Bots laufen im Infobereich weiter.</x:String>
+    <x:String x:Key="Settings_DarkTheme">Dunkles Design</x:String>
+    <x:String x:Key="Settings_Language">Sprache</x:String>
+    <x:String x:Key="Settings_StartAtLoginFailed">Diese Einstellung konnte nicht geändert werden: {0}</x:String>
+    <x:String x:Key="Settings_MoveAppFirst">Verschieben Sie Upeko in den Ordner „Programme“ und öffnen Sie es dort. Schalten Sie dann diese Einstellung ein.</x:String>
+    <x:String x:Key="Toast_WaitingForNetwork">Noch keine Internetverbindung. Ihre Bots starten, sobald sie wieder da ist, spätestens in 5 Minuten.</x:String>
 </ResourceDictionary>

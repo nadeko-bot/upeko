@@ -1,8 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Net;
+using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -79,18 +82,54 @@ public partial class BotListViewModel : ViewModelBase
         if (botsToResume.Count == 0)
             return;
 
+        foreach (var bot in botsToResume)
+            bot.IsResumePending = true;
+
+        await WaitForNetworkAsync();
+
         Log.Information("Resuming {Count} bot(s) from previous session", botsToResume.Count);
         ShowToast(string.Format(Loc["Toast_ResumingBots"], botsToResume.Count));
 
         foreach (var bot in botsToResume)
-            bot.IsResumePending = true;
-
-        foreach (var bot in botsToResume)
         {
+            // The user started it, and possibly stopped it again, during the wait.
+            if (!bot.IsResumePending)
+                continue;
+
             bot.StartBotCommand.Execute(null);
 
             if (bot != botsToResume[^1])
                 await Task.Delay(3000);
+        }
+    }
+
+    /// <summary>
+    /// NadekoBot exits when it cannot reach Discord at its start, and right after the login the computer is
+    /// often not connected yet. After 5 minutes the bots start anyway, because a proxy can also hide the name.
+    /// </summary>
+    private async Task WaitForNetworkAsync()
+    {
+        var waited = Stopwatch.StartNew();
+        var isFirstTry = true;
+        while (waited.Elapsed < TimeSpan.FromMinutes(5))
+        {
+            try
+            {
+                using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+                await Dns.GetHostAddressesAsync("discord.com", timeout.Token);
+                return;
+            }
+            catch (Exception ex)
+            {
+                if (isFirstTry)
+                {
+                    isFirstTry = false;
+                    Log.Warning("Waiting for the network before the bots start: {Error}", ex.Message);
+                    ShowToast(Loc["Toast_WaitingForNetwork"]);
+                }
+            }
+
+            await Task.Delay(TimeSpan.FromSeconds(3));
         }
     }
 
@@ -156,6 +195,16 @@ public partial class BotListViewModel : ViewModelBase
     {
         foreach (var bot in Bots)
             bot.StopForExit();
+    }
+
+    /// <summary>
+    /// Stops all running bots because the system ends the session. They start again with the next Upeko.
+    /// </summary>
+    public void StopAllForSystemShutdown(DateTime requestedAt)
+    {
+        StopAllForExit();
+        foreach (var bot in Bots)
+            bot.KeepRunningAfterSystemShutdown(requestedAt);
     }
 
     public void RemoveNavigation()

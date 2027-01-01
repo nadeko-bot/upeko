@@ -22,7 +22,8 @@ Get the latest build for your system from the [releases page](https://github.com
 - **Log**: the bot page shows the last 500 lines of the bot's output, with a Copy button. When a bot stops by itself, Upeko shows its last error.
 - **Music tools**: install and update ffmpeg, yt-dlp and a JavaScript runtime (deno) from the top bar.
 - **Runs in the background**: closing the window keeps Upeko in the system tray, and bots that were running start again the next time Upeko opens. If you start Upeko again, the window of the running Upeko opens.
-- **Light and dark theme**, and 7 languages: English, Français, Deutsch, Español, Polski, Русский, 中文.
+- **Start with your computer**: turn on **Start Upeko when I log in** in **Settings**. Upeko opens in the tray after you log in, waits up to 5 minutes for the internet connection and starts the bots that were running. Bots that you stopped stay off. Your bots are offline until you log in.
+- **Light and dark theme**, and 7 languages, in **Settings**: English, Français, Deutsch, Español, Polski, Русский, 中文.
 
 ## Don't want to host it yourself?
 
@@ -54,6 +55,7 @@ Upeko checks the versions when it starts. It offers updates only for ffmpeg and 
 | Settings and bot list | `Documents/upeko/upeko.json`, with backups `upeko.json.bak.1` to `.bak.5` |
 | Logs | `Documents/upeko/logs/` |
 | Changelog of the latest NadekoBot release | `Documents/upeko/cache/` |
+| Entry that starts Upeko when you log in | Windows: `Upeko` in the registry key `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`. macOS: `~/Library/LaunchAgents/bot.nadeko.upeko.plist`. Linux: `~/.config/autostart/upeko.desktop` |
 | Lock file that stops a second Upeko | `Documents/upeko/upeko.lock` |
 | Previous version of a bot after an update | `.old-<bot name>` next to the bot's folder |
 | Previous version that Upeko 1.3.0 or older made, or that possibly holds data that a bot lost. Upeko never deletes it. When your bot has all its data, you can delete it | `.old-<bot name>-kept-<number>` next to the bot's folder |
