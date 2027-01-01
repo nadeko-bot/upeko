@@ -3,7 +3,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Serilog;
-using upeko.Services;
 using upeko.ViewModels;
 
 namespace upeko.Views;
@@ -101,9 +100,7 @@ public partial class MainWindow : Window
                 Log.Information("Minimized to system tray");
                 Hide();
                 if (Application.Current is App app)
-                    app.SendSystemNotification(
-                        LocalizationService.Instance["Tray_Tooltip"],
-                        LocalizationService.Instance["Tray_MinimizedNotification"]);
+                    _ = app.NotifyHiddenAsync();
                 return;
             }
 

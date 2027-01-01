@@ -99,6 +99,21 @@ public partial class App : Application
         }
 
         _trayIcon.Clicked += (_, _) => ShowMainWindow();
+
+        // Since Avalonia 12, only an icon in this list shows.
+        TrayIcon.SetIcons(this, [_trayIcon]);
+    }
+
+    /// <summary>
+    /// Tells the user where Upeko is after its window closed.
+    /// </summary>
+    public async Task NotifyHiddenAsync()
+    {
+        var loc = LocalizationService.Instance;
+        var hasTray = !OperatingSystem.IsLinux() || await LinuxDesktop.HasTrayAsync() != false;
+        if (!hasTray)
+            Log.Warning("This desktop has no tray, so the window only comes back when the user opens Upeko again");
+        SendSystemNotification(loc["Tray_Tooltip"], loc[hasTray ? "Tray_MinimizedNotification" : "Tray_NoTrayNotification"]);
     }
 
     private void UpdateTrayText()

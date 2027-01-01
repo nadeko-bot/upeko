@@ -21,8 +21,8 @@ Get the latest build for your system from the [releases page](https://github.com
 - **What's new**: a strip above the bot list shows the first changes of a new NadekoBot version. Its **What's new** button opens the full changelog since your version.
 - **Log**: the bot page shows the last 500 lines of the bot's output, with a Copy button. When a bot stops by itself, Upeko shows its last error.
 - **Music tools**: install and update ffmpeg, yt-dlp and a JavaScript runtime (deno) from the top bar.
-- **Runs in the background**: closing the window keeps Upeko in the system tray, and bots that were running start again the next time Upeko opens. If you start Upeko again, the window of the running Upeko opens.
-- **Start with your computer**: turn on **Start Upeko when I log in** in **Settings**. Upeko opens in the tray after you log in, waits up to 5 minutes for the internet connection and starts the bots that were running. Bots that you stopped stay off. Your bots are offline until you log in.
+- **Runs in the background**: closing the window keeps Upeko in the system tray, and bots that were running start again the next time Upeko opens. If you start Upeko again, the window of the running Upeko opens. On Linux, the icon needs a desktop with a tray, for example KDE, the `tray` module of Waybar, or GNOME with the AppIndicator extension.
+- **Start with your computer**: turn on **Start Upeko when I log in** in **Settings**. Upeko opens in the tray after you log in, waits up to 5 minutes for the internet connection and starts the bots that were running. Bots that you stopped stay off. Your bots are offline until you log in. Window managers such as Hyprland, Sway and i3 do not start programs by themselves, so Settings shows a command to add to their config.
 - **Light and dark theme**, and 7 languages, in **Settings**: English, Français, Deutsch, Español, Polski, Русский, 中文.
 
 ## Don't want to host it yourself?

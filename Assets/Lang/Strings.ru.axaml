@@ -25,6 +25,7 @@
     <x:String x:Key="Tray_Exit">Выход</x:String>
     <x:String x:Key="Tray_Tooltip">Upeko</x:String>
     <x:String x:Key="Tray_MinimizedNotification">Upeko свёрнут в трей и продолжит работу в фоновом режиме</x:String>
+    <x:String x:Key="Tray_NoTrayNotification">Upeko продолжает работать, но на этом рабочем столе нет трея. Откройте Upeko ещё раз, чтобы увидеть окно.</x:String>
 
     <!-- Bot List View -->
     <x:String x:Key="BotList_PageTitle">Экземпляры</x:String>
@@ -182,6 +183,7 @@
     <x:String x:Key="Settings_Title">Настройки</x:String>
     <x:String x:Key="Settings_StartAtLogin">Запускать Upeko при входе в систему</x:String>
     <x:String x:Key="Settings_StartAtLoginHelp">Upeko откроется в трее, а боты, которые работали, запустятся снова. Боты остаются офлайн, пока вы не войдёте в систему на этом компьютере.</x:String>
+    <x:String x:Key="Settings_ManualStart">Возможно, ваш рабочий стол не запускает программы сам. Если Upeko не запустится после входа в систему, добавьте эту команду в автозапуск в настройках рабочего стола:</x:String>
     <x:String x:Key="Settings_KeepInTray">Продолжать работу после закрытия окна</x:String>
     <x:String x:Key="Settings_KeepInTrayHelp">Upeko и ваши боты продолжат работать в трее.</x:String>
     <x:String x:Key="Settings_DarkTheme">Тёмная тема</x:String>

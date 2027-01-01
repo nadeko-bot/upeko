@@ -53,6 +53,15 @@ public sealed class AutoStart
     /// </summary>
     public bool MustMoveAppFirst => _program.Contains("/AppTranslocation/", StringComparison.Ordinal);
 
+    /// <summary>
+    /// The command that starts Upeko in the tray, for a desktop that ignores the entry. Null when the entry is enough.
+    /// </summary>
+    public string? ManualCommand
+        => OperatingSystem.IsLinux() && _program.Length > 0
+           && !LinuxDesktop.StartsAutostartEntries(Environment.GetEnvironmentVariable("XDG_CURRENT_DESKTOP"))
+            ? $"'{_program.Replace("'", "'\\''")}' {BackgroundArgument}"
+            : null;
+
     public bool IsEnabled
     {
         get

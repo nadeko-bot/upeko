@@ -25,6 +25,7 @@
     <x:String x:Key="Tray_Exit">退出</x:String>
     <x:String x:Key="Tray_Tooltip">Upeko</x:String>
     <x:String x:Key="Tray_MinimizedNotification">Upeko 已最小化到托盘，将在后台继续运行</x:String>
+    <x:String x:Key="Tray_NoTrayNotification">Upeko 仍在运行，但此桌面没有托盘。再次打开 Upeko 即可显示其窗口。</x:String>
 
     <!-- Bot List View -->
     <x:String x:Key="BotList_PageTitle">实例</x:String>
@@ -182,6 +183,7 @@
     <x:String x:Key="Settings_Title">设置</x:String>
     <x:String x:Key="Settings_StartAtLogin">登录时启动 Upeko</x:String>
     <x:String x:Key="Settings_StartAtLoginHelp">Upeko 会在托盘中打开，之前运行的机器人会重新启动。在您登录这台电脑之前，机器人会保持离线。</x:String>
+    <x:String x:Key="Settings_ManualStart">您的桌面可能不会自动启动程序。如果登录后 Upeko 没有启动，请将此命令添加到桌面配置的启动项中：</x:String>
     <x:String x:Key="Settings_KeepInTray">关闭窗口后继续运行</x:String>
     <x:String x:Key="Settings_KeepInTrayHelp">Upeko 和您的机器人会在系统托盘中继续运行。</x:String>
     <x:String x:Key="Settings_DarkTheme">深色主题</x:String>

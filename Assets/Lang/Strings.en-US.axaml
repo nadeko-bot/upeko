@@ -25,6 +25,7 @@
     <x:String x:Key="Tray_Exit">Exit</x:String>
     <x:String x:Key="Tray_Tooltip">Upeko</x:String>
     <x:String x:Key="Tray_MinimizedNotification">Upeko has been moved to tray and will run in the background</x:String>
+    <x:String x:Key="Tray_NoTrayNotification">Upeko is still running, but this desktop has no tray. Open Upeko again to see its window.</x:String>
 
     <!-- Bot List View -->
     <x:String x:Key="BotList_PageTitle">Instances</x:String>
@@ -182,6 +183,7 @@
     <x:String x:Key="Settings_Title">Settings</x:String>
     <x:String x:Key="Settings_StartAtLogin">Start Upeko when I log in</x:String>
     <x:String x:Key="Settings_StartAtLoginHelp">Upeko opens in the tray, and bots that were running start again. Your bots stay offline until you log in to this computer.</x:String>
+    <x:String x:Key="Settings_ManualStart">Your desktop may not start programs by itself. If Upeko does not start after you log in, add this command to the startup part of your desktop's config:</x:String>
     <x:String x:Key="Settings_KeepInTray">Keep running when I close the window</x:String>
     <x:String x:Key="Settings_KeepInTrayHelp">Upeko and your bots stay on in the system tray.</x:String>
     <x:String x:Key="Settings_DarkTheme">Dark theme</x:String>

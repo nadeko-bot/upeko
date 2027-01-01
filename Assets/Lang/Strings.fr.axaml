@@ -25,6 +25,7 @@
     <x:String x:Key="Tray_Exit">Quitter</x:String>
     <x:String x:Key="Tray_Tooltip">Upeko</x:String>
     <x:String x:Key="Tray_MinimizedNotification">Upeko a été réduit dans la zone de notification et continuera de fonctionner en arrière-plan</x:String>
+    <x:String x:Key="Tray_NoTrayNotification">Upeko continue de fonctionner, mais ce bureau n'a pas de zone de notification. Ouvrez à nouveau Upeko pour afficher sa fenêtre.</x:String>
 
     <!-- Bot List View -->
     <x:String x:Key="BotList_PageTitle">Instances</x:String>
@@ -182,6 +183,7 @@
     <x:String x:Key="Settings_Title">Paramètres</x:String>
     <x:String x:Key="Settings_StartAtLogin">Lancer Upeko à l'ouverture de session</x:String>
     <x:String x:Key="Settings_StartAtLoginHelp">Upeko s'ouvre dans la zone de notification et les bots qui étaient en cours d'exécution redémarrent. Vos bots restent hors ligne tant que vous n'avez pas ouvert de session sur cet ordinateur.</x:String>
+    <x:String x:Key="Settings_ManualStart">Votre bureau ne lance peut-être pas les programmes automatiquement. Si Upeko ne démarre pas après l'ouverture de session, ajoutez cette commande aux programmes de démarrage dans la configuration de votre bureau :</x:String>
     <x:String x:Key="Settings_KeepInTray">Continuer après la fermeture de la fenêtre</x:String>
     <x:String x:Key="Settings_KeepInTrayHelp">Upeko et vos bots restent actifs dans la zone de notification.</x:String>
     <x:String x:Key="Settings_DarkTheme">Thème sombre</x:String>

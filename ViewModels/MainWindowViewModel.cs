@@ -231,13 +231,26 @@ public partial class MainWindowViewModel : ViewModelBase
         get => _startAtLogin;
         set
         {
-            if (SetProperty(ref _startAtLogin, value))
-                ApplyStartAtLogin(value);
+            if (!SetProperty(ref _startAtLogin, value))
+                return;
+
+            ApplyStartAtLogin(value);
+            OnPropertyChanged(nameof(ShowManualStart));
         }
     }
 
+    /// <summary>
+    /// Shown while the setting is on, on a desktop that possibly ignores the autostart entry.
+    /// </summary>
+    public string? ManualStartCommand => AutoStart.Instance.ManualCommand;
+
+    public bool ShowManualStart => StartAtLogin && ManualStartCommand is not null;
+
     private void ReadStartAtLogin()
-        => SetProperty(ref _startAtLogin, AutoStart.Instance.IsEnabled, nameof(StartAtLogin));
+    {
+        SetProperty(ref _startAtLogin, AutoStart.Instance.IsEnabled, nameof(StartAtLogin));
+        OnPropertyChanged(nameof(ShowManualStart));
+    }
 
     private void ApplyStartAtLogin(bool enable)
     {

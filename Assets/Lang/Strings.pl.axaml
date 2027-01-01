@@ -25,6 +25,7 @@
     <x:String x:Key="Tray_Exit">Wyjdź</x:String>
     <x:String x:Key="Tray_Tooltip">Upeko</x:String>
     <x:String x:Key="Tray_MinimizedNotification">Upeko zostało przeniesione do zasobnika i będzie działać w tle</x:String>
+    <x:String x:Key="Tray_NoTrayNotification">Upeko nadal działa, ale ten pulpit nie ma zasobnika. Otwórz Upeko ponownie, aby zobaczyć jego okno.</x:String>
 
     <!-- Bot List View -->
     <x:String x:Key="BotList_PageTitle">Instancje</x:String>
@@ -182,6 +183,7 @@
     <x:String x:Key="Settings_Title">Ustawienia</x:String>
     <x:String x:Key="Settings_StartAtLogin">Uruchamiaj Upeko po zalogowaniu</x:String>
     <x:String x:Key="Settings_StartAtLoginHelp">Upeko otwiera się w zasobniku, a boty, które działały, uruchamiają się ponownie. Boty pozostają offline, dopóki nie zalogujesz się na tym komputerze.</x:String>
+    <x:String x:Key="Settings_ManualStart">Twój pulpit może nie uruchamiać programów automatycznie. Jeśli Upeko nie uruchomi się po zalogowaniu, dodaj to polecenie do autostartu w konfiguracji pulpitu:</x:String>
     <x:String x:Key="Settings_KeepInTray">Działaj dalej po zamknięciu okna</x:String>
     <x:String x:Key="Settings_KeepInTrayHelp">Upeko i Twoje boty działają dalej w zasobniku systemowym.</x:String>
     <x:String x:Key="Settings_DarkTheme">Ciemny motyw</x:String>

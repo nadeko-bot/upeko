@@ -255,6 +255,15 @@
                                     <StackPanel Spacing="4">
                                         <TextBlock Classes="name" Text="{DynamicResource Settings_StartAtLogin}"/>
                                         <TextBlock Classes="help" Text="{DynamicResource Settings_StartAtLoginHelp}"/>
+                                        <StackPanel Spacing="6" Margin="0,4,0,0" IsVisible="{Binding ShowManualStart}">
+                                            <TextBlock Classes="help" Text="{DynamicResource Settings_ManualStart}"/>
+                                            <Border Background="{DynamicResource CodeBackground}" CornerRadius="4" Padding="8,6">
+                                                <SelectableTextBlock Text="{Binding ManualStartCommand}" FontSize="12"
+                                                                     FontFamily="JetBrains Mono,Consolas,monospace"
+                                                                     TextWrapping="Wrap"
+                                                                     Foreground="{DynamicResource TextPrimary}"/>
+                                            </Border>
+                                        </StackPanel>
                                         <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasStartAtLoginError}">
                                             <Viewbox Grid.Column="0" Width="12" Height="12" Margin="0,3,6,0" VerticalAlignment="Top">
                                                 <Path Data="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15v-2h2v2h-2zm0-4V7h2v6h-2z"
@@ -264,7 +273,7 @@
                                                        Foreground="{DynamicResource TextPrimary}"/>
                                         </Grid>
                                     </StackPanel>
-                                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding StartAtLogin}"
+                                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding StartAtLogin}" VerticalAlignment="Top"
                                                   AutomationProperties.Name="{DynamicResource Settings_StartAtLogin}"/>
                                 </Grid>
                             </Border>

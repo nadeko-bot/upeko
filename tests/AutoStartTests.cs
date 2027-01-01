@@ -82,6 +82,15 @@ public sealed class AutoStartTests : IDisposable
     public void Escapes_the_path_on_Linux(string program, string line)
         => Assert.Contains(line, AutoStart.DesktopEntry(program).Split('\n'));
 
+    [Theory]
+    [InlineData("ubuntu:GNOME", true)]
+    [InlineData("KDE", true)]
+    [InlineData("Hyprland", false)]
+    [InlineData("sway", false)]
+    [InlineData(null, false)]
+    public void Knows_the_desktops_that_start_programs(string? desktop, bool starts)
+        => Assert.Equal(starts, LinuxDesktop.StartsAutostartEntries(desktop));
+
     [Fact]
     public void Escapes_the_path_on_macOS()
     {

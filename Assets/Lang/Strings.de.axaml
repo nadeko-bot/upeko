@@ -25,6 +25,7 @@
     <x:String x:Key="Tray_Exit">Beenden</x:String>
     <x:String x:Key="Tray_Tooltip">Upeko</x:String>
     <x:String x:Key="Tray_MinimizedNotification">Upeko wurde in den Infobereich minimiert und läuft im Hintergrund weiter</x:String>
+    <x:String x:Key="Tray_NoTrayNotification">Upeko läuft weiter, aber dieser Desktop hat keinen Infobereich. Öffnen Sie Upeko erneut, um das Fenster zu sehen.</x:String>
 
     <!-- Bot List View -->
     <x:String x:Key="BotList_PageTitle">Instanzen</x:String>
@@ -182,6 +183,7 @@
     <x:String x:Key="Settings_Title">Einstellungen</x:String>
     <x:String x:Key="Settings_StartAtLogin">Upeko beim Anmelden starten</x:String>
     <x:String x:Key="Settings_StartAtLoginHelp">Upeko öffnet sich im Infobereich, und Bots, die zuletzt liefen, starten wieder. Ihre Bots bleiben offline, bis Sie sich an diesem Computer anmelden.</x:String>
+    <x:String x:Key="Settings_ManualStart">Ihr Desktop startet Programme möglicherweise nicht von selbst. Wenn Upeko nach der Anmeldung nicht startet, fügen Sie diesen Befehl zum Autostart in der Konfiguration Ihres Desktops hinzu:</x:String>
     <x:String x:Key="Settings_KeepInTray">Beim Schließen des Fensters weiterlaufen</x:String>
     <x:String x:Key="Settings_KeepInTrayHelp">Upeko und Ihre Bots laufen im Infobereich weiter.</x:String>
     <x:String x:Key="Settings_DarkTheme">Dunkles Design</x:String>
